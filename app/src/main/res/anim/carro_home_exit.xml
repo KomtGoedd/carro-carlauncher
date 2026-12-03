@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Startscherm wijkt iets terug terwijl de app opent -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic"
+    android:zAdjustment="bottom">
+    <scale android:duration="320" android:fromXScale="1.0" android:toXScale="1.04"
+        android:fromYScale="1.0" android:toYScale="1.04" android:pivotX="50%" android:pivotY="50%" />
+    <alpha android:duration="320" android:fromAlpha="1.0" android:toAlpha="0.0" />
+</set>

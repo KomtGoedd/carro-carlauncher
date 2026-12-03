@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+*.keystore
+*.jks
+keystore.properties
+carro.properties
+*.p12
+dist/
+pc-tools/updates/
+app/src/main/assets/bootanimation.zip

@@ -1,0 +1,22 @@
+CARRO PC-HULPPROGRAMMA
+======================
+
+UPDATE-SERVER (headunits halen updates zelf op via wifi)
+1. Dubbelklik 'Start update-server.bat' en laat het venster open.
+   Vraagt Windows om firewall-toegang: kies Toestaan (prive netwerk).
+2. Nieuwe versie? Zet de APK (CarroLauncher-<versie>-<code>.apk) in de map 'updates',
+   of in de opdrachtprompt:   carro publish C:\pad\naar\CarroLauncher-1.7.0-13.apk "wat is er nieuw"
+3. Op de headunit (zelfde wifi als de pc): Instellingen > Updates > Controleren.
+   De unit kijkt ook vanzelf bij het opstarten en zodra hij met wifi verbindt.
+
+OPDRACHTEN (opdrachtprompt in deze map)
+  carro server                  update-server starten
+  carro publish <apk> [tekst]   versie klaarzetten
+  carro status                  welke versie staat klaar
+  carro install <ip> <apk>      direct installeren via adb (wifi-adb op de unit)
+  carro popup-uit <ip>          Junsun 'Call Active'-popup uitschakelen (adb)
+  carro popup-aan <ip>          ... weer aanzetten
+  carro overlay <ip>            Carro-belscherm boven alles toestaan (adb)
+
+Voor de adb-opdrachten: zet de map 'platform-tools' (Android SDK) naast dit script.
+Mac/Linux: python3 carro.py <opdracht> (zelfde opdrachten).

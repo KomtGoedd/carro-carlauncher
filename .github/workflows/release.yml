@@ -1,0 +1,70 @@
+# Bouwt bij elke versie-tag (v1.7.0, v1.8.0, ...) de ondertekende APK en zet een release klaar.
+# Carro-headunits vinden de update dan zelf via
+#   https://github.com/KomtGoedd/carro-carlauncher/releases/latest/download/update.json
+#
+# Benodigde repository-secrets: CARRO_KEYSTORE_B64 (base64 van carro-release.p12) en
+# CARRO_KEYSTORE_PASSWORD. Zonder de juiste sleutel weigeren de units de update.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Assets genereren (o.a. bootanimatie)
+        run: |
+          pip install pillow numpy
+          python tools/generate_assets.py
+
+      - name: Ondertekeningssleutel klaarzetten
+        env:
+          KEYSTORE_B64: ${{ secrets.CARRO_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.CARRO_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Secret CARRO_KEYSTORE_B64 ontbreekt"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > carro-release.p12
+          printf 'storeFile=carro-release.p12\nstorePassword=%s\nkeyAlias=carro\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > keystore.properties
+
+      - name: Bouwen
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Update klaarzetten
+        run: |
+          NOTES=$(git tag -l --format='%(contents)' "${GITHUB_REF_NAME}" | head -c 500)
+          python tools/publish_update.py --notes "${NOTES:-Carro ${GITHUB_REF_NAME}}"
+          VERSION=$(python -c "import json;m=json.load(open('dist/update.json'));print(f\"{m['versionName']}-{m['versionCode']}\")")
+          cp dist/CarroLauncher.apk "dist/CarroLauncher-${VERSION}.apk"
+
+      - name: Release maken
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="v$(python -c "import json;print(json.load(open('dist/update.json'))['versionName'])")"; fi
+          gh release create "$TAG" dist/CarroLauncher.apk dist/update.json dist/CarroLauncher-*.apk \
+            --title "Carro ${TAG}" --notes-file <(python -c "import json;print(json.load(open('dist/update.json'))['notes'])") --latest \
+          || gh release upload "$TAG" dist/CarroLauncher.apk dist/update.json --clobber
+
+      - name: Opruimen
+        if: always()
+        run: rm -f carro-release.p12 keystore.properties

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- http alleen nodig voor de update-server op de eigen pc (thuisnetwerk). De app controleert zelf dat
+     http uitsluitend naar privé-adressen (192.168.x, 10.x, 172.16-31.x) gaat; al het andere is https. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

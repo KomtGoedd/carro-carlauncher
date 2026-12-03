@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Carro Launcher</string>
+    <string name="media_listener_label">Carro — Nu speelt</string>
+    <string name="dev_app_name">Dev Settings</string>
+    <string name="phone_app_name">Telefoon</string>
+</resources>
