@@ -155,7 +155,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Root() {
         val home by vm.home.collectAsStateWithLifecycle()
-        val apps by vm.apps.apps.collectAsStateWithLifecycle()
+        val apps by vm.visibleApps.collectAsStateWithLifecycle()
         val settings by vm.prefs.state.collectAsStateWithLifecycle()
         val system by vm.systemState.collectAsStateWithLifecycle()
         val roleLabels by vm.roleLabels.collectAsStateWithLifecycle()
@@ -391,6 +391,8 @@ class MainActivity : ComponentActivity() {
         override fun allowOverlay() { startSafely(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName"))) }
         override fun editWidget(slot: Int) { overlay = Overlay.PickWidget(slot) }
         override fun setTheme(id: String) = vm.prefs.setTheme(id)
+        override fun setLight(on: Boolean) = vm.prefs.setLight(on)
+        override fun setPerf(id: String) = vm.prefs.setPerf(id)
         override fun setBtAudioKeepAlive(on: Boolean) = vm.prefs.setBtAudioKeepAlive(on)
         override fun checkUpdate() = updater.check()
         override fun installUpdate() = updater.install()

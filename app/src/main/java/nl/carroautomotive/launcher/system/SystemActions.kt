@@ -135,13 +135,18 @@ class SystemActions(
             // zxdzlogo.png: de naam waar Junsun (MT8163/hcn) naar zoekt bij 'Logo' › zoeken en bij Lokale update
             val files = listOf(JUNSUN_LOGO to png, "$base.png" to png, "$base.jpg" to jpg, "$base.bmp" to bmpBytes)
             files.forEach { (n, b) -> Privileged.saveToDownloads(context, n, mime(n), b) }
-            // Ook in de hoofdmap van de opslag (Android 9 en lager), daar kijken veel logo-kiezers als eerste
+            // De logo-kiezer van de headunit start soms op een rare plek; schrijf daarom naar veel
+            // gangbare mappen zodat je het bestand altijd ergens vindt.
             if (Build.VERSION.SDK_INT <= 28) runCatching {
                 @Suppress("DEPRECATION")
-                val root = Environment.getExternalStorageDirectory()
-                files.forEach { (n, b) -> File(root, n).writeBytes(b) }
+                val sd = Environment.getExternalStorageDirectory()
+                val dirs = listOf(
+                    sd, File(sd, "Download"), File(sd, "Pictures"), File(sd, "DCIM"),
+                    File(sd, "Logo"), File(sd, "logo"), File(sd, "Carro"),
+                )
+                dirs.forEach { d -> runCatching { d.mkdirs(); files.forEach { (n, b) -> File(d, n).writeBytes(b) } } }
             }
-            Outcome.Done("Logo ($w×$h) opgeslagen als $JUNSUN_LOGO in de hoofdmap (en als $base.bmp/.png/.jpg).")
+            Outcome.Done("Logo ($w×$h) opgeslagen als $JUNSUN_LOGO in de hoofdmap en in Download, Pictures, DCIM en Logo.")
         } catch (e: Exception) {
             Outcome.Failed("Logo maken mislukt: ${e.message}")
         }

@@ -18,33 +18,36 @@ import nl.carroautomotive.launcher.R
 
 /** Carro Automotive huisstijl — afgeleid van carroautomotive.nl (diep zwart, Carro-rood, wit). */
 object CarroColors {
-    val Black = Color(0xFF0A0A0A)
-    val Surface = Color(0xFF141414)
-    val SurfaceHigh = Color(0xFF1C1C1C)
-    val SurfaceHigher = Color(0xFF242424)
-    val Border = Color(0xFF2A2A2A)
-    val BorderSoft = Color(0x14FFFFFF)
+    private val l get() = UiPrefs.light
 
-    val Text = Color(0xFFF5F5F5)
-    val TextDim = Color(0xFFA3A3A3)
-    val TextMuted = Color(0xFF6B6B6B)
+    // Achtergronden en tekst wisselen tussen donker (standaard) en licht.
+    val Black get() = if (l) Color(0xFFEDEEF1) else Color(0xFF0A0A0A)
+    val Surface get() = if (l) Color(0xFFFFFFFF) else Color(0xFF141414)
+    val SurfaceHigh get() = if (l) Color(0xFFF3F4F7) else Color(0xFF1C1C1C)
+    val SurfaceHigher get() = if (l) Color(0xFFE4E6EB) else Color(0xFF242424)
+    val Border get() = if (l) Color(0xFFD4D6DC) else Color(0xFF2A2A2A)
+    val BorderSoft get() = if (l) Color(0x14000000) else Color(0x14FFFFFF)
 
-    // Accentkleuren komen uit het gekozen thema (standaard 'Carro'-rood). De namen 'Red…' zijn historisch.
+    val Text get() = if (l) Color(0xFF14171C) else Color(0xFFF5F5F5)
+    val TextDim get() = if (l) Color(0xFF55595F) else Color(0xFFA3A3A3)
+    val TextMuted get() = if (l) Color(0xFF8A8E95) else Color(0xFF6B6B6B)
+
+    // Accentkleuren uit het gekozen thema (standaard 'Carro'-rood). De namen 'Red…' zijn historisch.
     val Red get() = Color(UiPrefs.palette.accent)
     val RedLight get() = Color(UiPrefs.palette.light)
-    val RedOnDark get() = Color(UiPrefs.palette.onDark)
+    val RedOnDark get() = if (l) Color(UiPrefs.palette.dark) else Color(UiPrefs.palette.onDark)
     val RedDark get() = Color(UiPrefs.palette.dark)
-    val RedGlow get() = Red.copy(alpha = 0.4f)
+    val RedGlow get() = Red.copy(alpha = if (l) 0.22f else 0.4f)
 
-    /** Accent met doorzichtigheid, voor gloed en tinten. */
     fun accent(alpha: Float) = Red.copy(alpha = alpha)
-    /** Zeer donkere tint van het accent, voor achtergronden. */
-    fun accentShade(amount: Float) = androidx.compose.ui.graphics.lerp(Black, Red, amount)
+    /** Getinte achtergrond van het accent (donker op donker, zacht op licht). */
+    fun accentShade(amount: Float) = androidx.compose.ui.graphics.lerp(if (l) Color(0xFFFFFFFF) else Black, Red, if (l) amount * 0.5f else amount)
 
     val Success = Color(0xFF22C55E)
     val Warning = Color(0xFFF7B731)
 
-    val cardGradient = Brush.verticalGradient(listOf(Color(0xFF181818), Color(0xFF111111)))
+    val cardGradient get() = if (l) Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF1F2F5)))
+        else Brush.verticalGradient(listOf(Color(0xFF181818), Color(0xFF111111)))
     val redGradient get() = Brush.linearGradient(listOf(RedLight, Red, RedDark))
 }
 

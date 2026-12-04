@@ -42,9 +42,9 @@ fun LogoGuide(fileName: String, onOpenCarSettings: () -> Unit, onClose: () -> Un
             Spacer(Modifier.height(18.dp))
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Step(1, "Open de auto-instellingen (knop hieronder) › Fabrieksinstellingen (code meestal 8888, anders 3368 of 1234) › Logo.")
-                Step(2, "Tik eerst op het vergrootglas (zoeken). Pas dan vindt hij $fileName; zonder zoeken meldt Junsun 'import logo file first'.")
-                Step(3, "Kies het Carro-logo en bevestig. Werkt dat niet: Systeem-update › Lokale update met hetzelfde bestand.")
-                Step(4, "Bij een volledige herstart zie je voortaan het Carro-logo. Uit standby blijft de unit direct aan.")
+                Step(2, "Vraagt hij een bestand te kiezen? Carro heeft $fileName in meerdere mappen gezet. Ga via 'Interne opslag' (sdcard) naar de HOOFDMAP, of naar Download, Pictures, DCIM of Logo — daar staat het.")
+                Step(3, "Zie je het nog niet? Tik op het vergrootglas (zoeken); sommige menu's tonen pas daarna het bestand (anders de melding 'import logo file first').")
+                Step(4, "Kies het Carro-logo en bevestig. Werkt dat niet: Systeem-update › Lokale update met hetzelfde bestand. Bij een volledige herstart verschijnt dan het Carro-logo.")
             }
             Spacer(Modifier.height(24.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {

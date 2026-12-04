@@ -83,7 +83,7 @@ interface NowPlayingActions {
 fun NowPlayingScreen(np: NowPlaying?, sourceLabel: String, actions: NowPlayingActions) {
     Box(Modifier.fillMaxSize().background(CarroColors.Black)) {
         if (np?.art != null) {
-            Image(np.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(60.dp).alpha(0.55f))
+            Image(np.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) Modifier.blur(60.dp) else Modifier).alpha(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) 0.55f else 0.25f))
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0x990A0A0A), Color(0xE60A0A0A)))))
         } else {
             Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(CarroColors.accent(0.27f), Color.Transparent), center = Offset(300f, 200f), radius = 1100f)))
@@ -111,7 +111,7 @@ fun NowPlayingScreen(np: NowPlaying?, sourceLabel: String, actions: NowPlayingAc
             // ---------------- hoes + info
             Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(420.dp).shadow(40.dp, RoundedCornerShape(32.dp), ambientColor = CarroColors.Red, spotColor = Color.Black)
+                    Modifier.size(420.dp).then(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative) Modifier.shadow(40.dp, RoundedCornerShape(32.dp), ambientColor = CarroColors.Red, spotColor = Color.Black) else Modifier)
                         .clip(RoundedCornerShape(32.dp)).background(Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.Surface))),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -157,7 +157,7 @@ fun NowPlayingScreen(np: NowPlaying?, sourceLabel: String, actions: NowPlayingAc
 
 @Composable
 private fun Progress(np: NowPlaying?, actions: NowPlayingActions) {
-    val still = LocalInspectionMode.current
+    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
     var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
     LaunchedEffect(np?.isPlaying, np?.positionMs) {
         while (!still && np?.isPlaying == true) { now = android.os.SystemClock.elapsedRealtime(); delay(500) }

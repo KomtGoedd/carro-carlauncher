@@ -100,6 +100,8 @@ interface SettingsActions {
     fun editWidget(slot: Int) {}
     fun allowOverlay() {}
     fun setTheme(id: String) {}
+    fun setLight(on: Boolean) {}
+    fun setPerf(id: String) {}
     fun setBtAudioKeepAlive(on: Boolean) {}
     fun openDevSettings()
     fun checkUpdate() {}
@@ -279,6 +281,31 @@ private fun DisplaySettings(actions: SettingsActions) {
                     Spacer(Modifier.height(6.dp))
                     Text(p.name, style = Carro.type.label.copy(fontSize = 12.sp), color = if (sel) CarroColors.Text else CarroColors.TextMuted, maxLines = 1)
                 }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Lichte achtergrond", style = Carro.type.body, color = CarroColors.Text)
+                Text("Licht thema i.p.v. donker (overdag beter leesbaar)", style = Carro.type.label, color = CarroColors.TextMuted)
+            }
+            Box(Modifier.pressable(sound = SoundFx.Kind.TOGGLE) { actions.setLight(!nl.carroautomotive.launcher.ui.theme.UiPrefs.light) }) {
+                CarroSwitch(nl.carroautomotive.launcher.ui.theme.UiPrefs.light)
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Text("Prestaties", style = Carro.type.body, color = CarroColors.Text)
+        Text("Op tragere schermen (minder animaties) voelt het vloeiender", style = Carro.type.label, color = CarroColors.TextMuted)
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            nl.carroautomotive.launcher.ui.theme.Perf.entries.forEach { pf ->
+                val sel = pf == nl.carroautomotive.launcher.ui.theme.UiPrefs.perf
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                        .background(if (sel) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)))
+                        .pressable(sound = SoundFx.Kind.TOGGLE) { actions.setPerf(pf.name) }.padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(pf.label, style = Carro.type.label, color = if (sel) Color.White else CarroColors.TextDim, maxLines = 1) }
             }
         }
     }

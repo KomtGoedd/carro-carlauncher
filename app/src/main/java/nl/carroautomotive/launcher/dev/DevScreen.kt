@@ -32,6 +32,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Build
@@ -56,6 +58,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.sp
 import nl.carroautomotive.launcher.sound.SoundFx
 import nl.carroautomotive.launcher.ui.components.pressable
 import nl.carroautomotive.launcher.ui.settings.CarroSwitch
@@ -67,6 +72,8 @@ enum class DevSection(val title: String, val icon: ImageVector) {
     DEVELOPER("Ontwikkelaar", Icons.Rounded.Code),
     SYSTEM("Systeem", Icons.Rounded.Info),
     LAYOUT("Launcher", Icons.Rounded.Dashboard),
+    APPS("Apps", Icons.Rounded.Apps),
+    TERMINAL("Terminal", Icons.Rounded.Terminal),
     ROOT("Root & systeem", Icons.Rounded.AdminPanelSettings),
     SECURITY("Beveiliging", Icons.Rounded.Lock),
 }
@@ -92,6 +99,11 @@ interface DevActions {
     fun installBootAnimation() {}
     fun restoreBootAnimation() {}
     fun setVendorCallUi(disabled: Boolean) {}
+    fun loadApps() {}
+    fun setAppHidden(pkg: String, hidden: Boolean) {}
+    fun setAppEnabled(pkg: String, enabled: Boolean) {}
+    fun runCommand(cmd: String) {}
+    fun clearTerminal() {}
     fun showDiagnostics() {}
     fun reboot()
     fun rebootRecovery()
@@ -115,6 +127,9 @@ fun DevScreen(
     isDefaultPin: Boolean,
     actions: DevActions,
     root: RootState = RootState(),
+    apps: List<DevViewModel.AppItem> = emptyList(),
+    terminal: String = "",
+    hasRoot: Boolean = false,
 ) {
     Row(Modifier.fillMaxSize().background(CarroColors.Black)) {
         // ---------------- navigatie
@@ -171,6 +186,8 @@ fun DevScreen(
                     DevSection.SYSTEM -> SystemInfo(info, actions)
                     DevSection.LAYOUT -> Layout(actions)
                     DevSection.SECURITY -> Security(isDefaultPin, actions)
+                    DevSection.APPS -> AppsSection(apps, hasRoot, actions)
+                    DevSection.TERMINAL -> TerminalSection(terminal, actions)
                     DevSection.ROOT -> RootSection(root, actions)
                 }
             }
@@ -305,6 +322,72 @@ private fun ColumnScope.Layout(actions: DevActions) {
         Link("Indeling terugzetten", "Alle tegels en standaard-apps opnieuw automatisch kiezen") { actions.resetLayout() }
         Link("App-lijst en iconen verversen", null) { actions.refreshIcons() }
         Link("Installatie-assistent opnieuw tonen", null) { actions.rerunSetup() }
+    }
+}
+
+// ------------------------------------------------------------------------- apps
+
+@Composable
+private fun ColumnScope.AppsSection(apps: List<DevViewModel.AppItem>, hasRoot: Boolean, actions: DevActions) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { actions.loadApps() }
+    Text("Apps", style = Carro.type.headline, color = CarroColors.Text)
+    Text("Verberg apps uit de app-lade. Met root kun je ze ook helemaal uitschakelen.", style = Carro.type.body, color = CarroColors.TextDim)
+    Spacer(Modifier.height(16.dp))
+    androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(apps, key = { it.pkg }) { a ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(CarroColors.SurfaceHigh).padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(a.label, style = Carro.type.body, color = CarroColors.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(a.pkg + (if (a.system) " · systeem" else ""), style = Carro.type.label, color = CarroColors.TextMuted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                }
+                if (hasRoot) {
+                    Box(Modifier.pressable(sound = SoundFx.Kind.OPEN) { actions.setAppEnabled(a.pkg, false) }.padding(horizontal = 10.dp)) {
+                        Text("Uitschakelen", style = Carro.type.label, color = CarroColors.RedOnDark)
+                    }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.pressable(sound = SoundFx.Kind.TOGGLE) { actions.setAppHidden(a.pkg, !a.hidden) }) { CarroSwitch(a.hidden) }
+                    Text(if (a.hidden) "verborgen" else "zichtbaar", style = Carro.type.label.copy(fontSize = 11.sp), color = CarroColors.TextMuted)
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------- terminal
+
+@Composable
+private fun ColumnScope.TerminalSection(output: String, actions: DevActions) {
+    var cmd by androidx.compose.runtime.remember { mutableStateOf("") }
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    androidx.compose.runtime.LaunchedEffect(output) { scroll.scrollTo(scroll.maxValue) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Terminal", style = Carro.type.headline, color = CarroColors.Text)
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.SurfaceHigher).pressable(sound = SoundFx.Kind.BACK) { actions.clearTerminal() }.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text("Wissen", style = Carro.type.label, color = CarroColors.Text)
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(androidx.compose.ui.graphics.Color(0xFF0C0C0C)).padding(14.dp)) {
+        Text(output, style = androidx.compose.ui.text.TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 13.sp), color = androidx.compose.ui.graphics.Color(0xFFD6D6D6), modifier = Modifier.verticalScroll(scroll))
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.text.BasicTextField(
+            value = cmd, onValueChange = { cmd = it }, singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 15.sp, color = CarroColors.Text),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(CarroColors.Red),
+            modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(CarroColors.SurfaceHigh).padding(horizontal = 16.dp, vertical = 14.dp),
+            decorationBox = { inner -> if (cmd.isEmpty()) Text("bijv. getprop ro.product.model", style = Carro.type.body, color = CarroColors.TextMuted); inner() },
+        )
+        Spacer(Modifier.width(12.dp))
+        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(CarroColors.redGradient).pressable(sound = SoundFx.Kind.OPEN) { actions.runCommand(cmd); cmd = "" }.padding(horizontal = 22.dp, vertical = 14.dp)) {
+            Text("Uitvoeren", style = Carro.type.label, color = androidx.compose.ui.graphics.Color.White)
+        }
     }
 }
 

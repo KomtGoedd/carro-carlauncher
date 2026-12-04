@@ -179,7 +179,7 @@ private fun SideRail(active: RailTab, actions: HomeActions) {
         Triple(RailTab.BLUETOOTH, Icons.Rounded.Bluetooth, "Bluetooth"),
         Triple(RailTab.APPS, Icons.Rounded.Apps, "Apps"),
     )
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxHeight().width(104.dp)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxHeight().width(104.dp).background(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.light) Color(0xFF14171C) else Color.Transparent)) {
     // Knophoogte past zich aan de schermhoogte aan (grote zoom = minder ruimte)
     val itemH = ((maxHeight - 190.dp) / items.size).coerceIn(50.dp, 72.dp)
     Column(
@@ -420,7 +420,7 @@ private fun NavigationCard(state: HomeUiState, actions: HomeActions, onEdit: () 
         Column(Modifier.fillMaxSize().padding(28.dp)) {
             Text("NAVIGATIE", style = Carro.type.caption, color = CarroColors.RedOnDark)
             Spacer(Modifier.weight(1f))
-            Text("Waar gaan we heen?", style = Carro.type.headline, color = CarroColors.Text)
+            Text("Waar gaan we heen?", style = Carro.type.headline, color = Color.White)
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(
@@ -438,7 +438,7 @@ private fun NavigationCard(state: HomeUiState, actions: HomeActions, onEdit: () 
                 state.navApp?.let {
                     AppGlyph(it, Icons.Rounded.Navigation, 30.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(it.label, style = Carro.type.label, color = CarroColors.TextDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it.label, style = Carro.type.label, color = Color(0xFFCFCFCF), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -501,7 +501,7 @@ private fun maneuverIcon(m: nl.carroautomotive.launcher.nav.Maneuver) = when (m)
 /** Rijdende nachtkaart: straten schuiven onder je door, de route buigt af zoals de volgende afslag. */
 @Composable
 private fun DriveMap(maneuver: nl.carroautomotive.launcher.nav.Maneuver, modifier: Modifier) {
-    val still = LocalInspectionMode.current
+    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
     val t = rememberInfiniteTransition(label = "drive")
     val scroll by t.animateFloat(0f, if (still) 0.35f else 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "scroll")
     val dash by t.animateFloat(0f, if (still) 0f else -60f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "dash")
@@ -551,7 +551,7 @@ private fun DriveMap(maneuver: nl.carroautomotive.launcher.nav.Maneuver, modifie
 /** Gestileerde nachtkaart: wegen, een rode route met lopende streep en een pulserende positie. */
 @Composable
 private fun MapArt(modifier: Modifier) {
-    val still = LocalInspectionMode.current
+    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
     val t = rememberInfiniteTransition(label = "map")
     val dash by t.animateFloat(0f, if (still) 0f else -60f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "dash")
     val pulse by t.animateFloat(0f, if (still) 0.4f else 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "pulse")
@@ -609,7 +609,7 @@ private fun MediaCard(state: HomeUiState, actions: HomeActions, onEdit: () -> Un
         if (np?.art != null) {
             Image(
                 np.art, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().blur(40.dp).alpha(0.45f),
+                modifier = Modifier.fillMaxSize().then(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) Modifier.blur(40.dp) else Modifier).alpha(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) 0.45f else 0.22f),
             )
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x660A0A0A), Color(0xEE0A0A0A)))))
         } else {
@@ -803,7 +803,7 @@ private fun Dock(state: HomeUiState, actions: HomeActions) {
 @Composable
 private fun CarPlayTile(ui: CarPlayUi, actions: HomeActions, modifier: Modifier) {
     val connected = (ui.phone != null || ui.linked) && !ui.paused
-    val still = LocalInspectionMode.current
+    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
     val t = rememberInfiniteTransition(label = "cp")
     val pulse by t.animateFloat(0f, if (still) 0.35f else 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "cpPulse")
     val glow by animateFloatAsState(if (connected) 1f else 0f, tween(600), label = "cpGlow")
@@ -833,7 +833,7 @@ private fun CarPlayTile(ui: CarPlayUi, actions: HomeActions, modifier: Modifier)
                         }
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text("Phone Link", style = Carro.type.title.copy(fontSize = 20.sp), color = CarroColors.Text, maxLines = 1)
+                    Text("Phone Link", style = Carro.type.title.copy(fontSize = 20.sp), color = Color.White, maxLines = 1)
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

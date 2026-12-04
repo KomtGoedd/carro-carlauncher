@@ -84,6 +84,13 @@ class CarroApp : Application() {
                     if (s.zoom > 0f) nl.carroautomotive.launcher.ui.theme.Zoom.clamp(s.zoom)
                     else nl.carroautomotive.launcher.ui.theme.Zoom.auto(maxOf(dm.widthPixels, dm.heightPixels), minOf(dm.widthPixels, dm.heightPixels))
                 nl.carroautomotive.launcher.ui.theme.UiPrefs.palette = nl.carroautomotive.launcher.ui.theme.Palettes.byId(s.themeId)
+                nl.carroautomotive.launcher.ui.theme.UiPrefs.light = s.light
+                nl.carroautomotive.launcher.ui.theme.UiPrefs.perf = s.perf?.let { nl.carroautomotive.launcher.ui.theme.Perf.byId(it) }
+                    ?: run {
+                        val am = getSystemService(android.app.ActivityManager::class.java)
+                        val mi = android.app.ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
+                        nl.carroautomotive.launcher.ui.theme.Perf.auto(mi.totalMem / (1024 * 1024), Runtime.getRuntime().availableProcessors())
+                    }
             }
         }
 

@@ -44,7 +44,26 @@ enum class Zoom(val label: String, val factor: Float) {
 }
 
 /** Weergave-instellingen die direct in de hele app doorwerken (alle schermen lezen deze state). */
+/** Prestatiemodus: op zwakke units (Podofo e.d.) minder zware effecten voor een vloeiend beeld. */
+enum class Perf(val label: String, val motion: Float, val blur: Boolean, val decorative: Boolean) {
+    FULL("Vol", 1f, true, true),       // alles aan
+    SMOOTH("Soepel", 0.6f, false, true), // snellere animaties, geen blur
+    FAST("Snelst", 0f, false, false);    // geen sierlijke animaties, geen blur
+
+    companion object {
+        fun byId(id: String?) = entries.firstOrNull { it.name == id } ?: FULL
+        /** Weinig geheugen of weinig cores → standaard 'Soepel'. */
+        fun auto(totalRamMb: Long, cores: Int) = if (totalRamMb in 1..2600 || cores in 1..4) SMOOTH else FULL
+    }
+}
+
 object UiPrefs {
     var zoom by mutableFloatStateOf(1f)
     var palette by mutableStateOf(Palettes.default)
+    /** Lichte achtergrond i.p.v. donker. */
+    var light by mutableStateOf(false)
+    var perf by mutableStateOf(Perf.FULL)
+
+    /** Animatieduur geschaald naar de prestatiemodus (0 = direct, geen animatie). */
+    fun dur(ms: Int): Int = (ms * perf.motion).toInt()
 }

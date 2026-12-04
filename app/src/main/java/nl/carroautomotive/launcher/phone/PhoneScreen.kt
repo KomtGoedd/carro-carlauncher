@@ -624,7 +624,7 @@ private fun timeLabel(ms: Long, now: Long): String {
 
 @Composable
 internal fun InCall(call: CallUi, count: Int, audio: AudioUi, actions: PhoneActions, onMinimize: (() -> Unit)? = null) {
-    val still = LocalInspectionMode.current
+    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(call.state) { while (!still && call.state == CallUi.State.ACTIVE) { now = System.currentTimeMillis(); delay(500) } }
     var showKeys by remember { mutableStateOf(false) }

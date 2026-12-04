@@ -31,7 +31,7 @@ class CorsaScreenshotTest {
         theme = "android:Theme.Material.NoActionBar",
     )
 
-    @After fun reset() { UiPrefs.zoom = 1f; UiPrefs.palette = Palettes.default }
+    @After fun reset() { UiPrefs.zoom = 1f; UiPrefs.palette = Palettes.default; UiPrefs.light = false }
 
     private fun home(zoom: Float, theme: String = "carro") = paparazzi.snapshot {
         UiPrefs.zoom = zoom; UiPrefs.palette = Palettes.byId(theme)
@@ -122,5 +122,26 @@ class CorsaScreenshotTest {
                 )
             }
         }
+    }
+
+    @Test fun corsa_light() {
+        UiPrefs.light = true
+        paparazzi.snapshot {
+            UiPrefs.zoom = Zoom.LARGE.factor
+            CarroTheme {
+                CompositionLocalProvider(LocalInspectionMode provides true) {
+                    HomeScreen(
+                        LauncherViewModel.emptyHome().copy(
+                            clock = Clock("14:32", "Dinsdag 1 december", "Goedemiddag"),
+                            drive = DriveInfo(speedKmh = 72, headingDeg = 48f, hasFix = true, permission = true),
+                            nowPlaying = NowPlaying("com.android.bluetooth", "Midnight City", "M83", null, true, 243_000, 98_000, 0, 1f, isBluetooth = true),
+                            mediaAccess = true,
+                        ),
+                        HomeActions.None,
+                    )
+                }
+            }
+        }
+        UiPrefs.light = false
     }
 }

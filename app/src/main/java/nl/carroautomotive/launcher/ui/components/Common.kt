@@ -67,7 +67,7 @@ fun AppGlyph(app: AppEntry?, fallback: ImageVector, size: Dp, tint: Color = Carr
 /** Binnenkomst-animatie: elk element komt met kleine vertraging omhoog en fadet in. */
 @Composable
 fun EnterBox(index: Int, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val inPreview = LocalInspectionMode.current
+    val inPreview = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
     val progress = remember { Animatable(if (inPreview) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (!inPreview) {

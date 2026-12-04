@@ -21,6 +21,10 @@ data class LauncherSettings(
     val zoom: Float = 0f,
     val themeId: String = "carro",
     val widgets: String? = null,
+    val light: Boolean = false,
+    val perf: String? = null,
+    /** Pakketten die uit de app-lade verborgen zijn. */
+    val hiddenApps: Set<String> = emptySet(),
     val roleApps: Map<DefaultApps.Role, String> = emptyMap(),
     val dock: List<String?> = List(Prefs.DOCK_SIZE) { null },
     val disabledLaunchers: List<String> = emptyList(),
@@ -63,6 +67,9 @@ class Prefs(private val sp: SharedPreferences) {
         zoom = sp.getFloat(K_ZOOM, 0f),
         themeId = sp.getString(K_THEME, "carro") ?: "carro",
         widgets = sp.getString(K_WIDGETS, null),
+        light = sp.getBoolean(K_LIGHT, false),
+        perf = sp.getString(K_PERF, null),
+        hiddenApps = sp.getStringSet(K_HIDDEN, emptySet())?.toSet() ?: emptySet(),
         roleApps = DefaultApps.Role.entries.mapNotNull { r -> sp.getString(roleKey(r), null)?.takeIf { it.isNotEmpty() }?.let { r to it } }.toMap(),
         dock = List(DOCK_SIZE) { i -> sp.getString("dock_$i", null)?.takeIf { it.isNotEmpty() } },
         disabledLaunchers = sp.getString(K_DISABLED, "").orEmpty().split(',').filter { it.isNotBlank() },
@@ -81,6 +88,13 @@ class Prefs(private val sp: SharedPreferences) {
     fun setZoom(v: Float) = write { it.putFloat(K_ZOOM, v) }
     fun setTheme(id: String) = write { it.putString(K_THEME, id) }
     fun setWidgets(v: String) = write { it.putString(K_WIDGETS, v) }
+    fun setLight(v: Boolean) = write { it.putBoolean(K_LIGHT, v) }
+    fun setPerf(id: String) = write { it.putString(K_PERF, id) }
+    fun setAppHidden(pkg: String, hidden: Boolean) = write {
+        val cur = state.value.hiddenApps.toMutableSet()
+        if (hidden) cur.add(pkg) else cur.remove(pkg)
+        it.putStringSet(K_HIDDEN, cur)
+    }
 
     /** Indeling (dock + standaard-apps) wissen; bij de volgende start wordt alles opnieuw automatisch gekozen. */
     fun resetLayout() = write { e ->
@@ -119,6 +133,9 @@ class Prefs(private val sp: SharedPreferences) {
         private const val K_ZOOM = "ui_zoom"
         private const val K_THEME = "ui_theme"
         private const val K_WIDGETS = "home_widgets"
+        private const val K_LIGHT = "ui_light"
+        private const val K_PERF = "ui_perf"
+        private const val K_HIDDEN = "hidden_apps"
         private const val K_DISABLED = "disabled_launchers"
         private const val K_BOOT_TARGET = "boot_target"
         private const val K_BOOT_METHOD = "boot_method"

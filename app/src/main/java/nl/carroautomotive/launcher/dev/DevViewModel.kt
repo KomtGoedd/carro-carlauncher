@@ -267,7 +267,58 @@ class DevViewModel(app: Application) : AndroidViewModel(app) {
         toast("App-lijst en iconen ververst.")
     }
 
-    fun deviceInfo(): List<Pair<String, String>> {
+    // ---- App-beheer: apps verbergen uit de lade (en met root echt uit-/aanzetten)
+    data class AppItem(val pkg: String, val label: String, val hidden: Boolean, val system: Boolean)
+
+    private val _apps = MutableStateFlow<List<AppItem>>(emptyList())
+    val appList: StateFlow<List<AppItem>> = _apps.asStateFlow()
+
+    fun loadApps() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val pm = getApplication<Application>().packageManager
+            val hidden = g.prefs.state.value.hiddenApps
+            val self = getApplication<Application>().packageName
+            val launch = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val items = pm.queryIntentActivities(launch, 0).mapNotNull { ri ->
+                val pkg = ri.activityInfo.packageName
+                if (pkg == self) return@mapNotNull null
+                val isSys = (ri.activityInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                AppItem(pkg, ri.loadLabel(pm).toString(), pkg in hidden, isSys)
+            }.distinctBy { it.pkg }.sortedBy { it.label.lowercase() }
+            _apps.value = items
+        }
+    }
+
+    fun setAppHidden(pkg: String, hidden: Boolean) {
+        g.prefs.setAppHidden(pkg, hidden)
+        loadApps()
+    }
+
+    /** Met root: app echt uit-/inschakelen (verdwijnt dan ook uit Android zelf). */
+    fun setAppEnabled(pkg: String, enabled: Boolean) = busy(if (enabled) "App inschakelen…" else "App uitschakelen…") {
+        val cmd = if (enabled) "pm enable $pkg" else "pm disable-user --user 0 $pkg"
+        if (privileged.root(cmd)) toast(if (enabled) "Ingeschakeld." else "Uitgeschakeld.")
+        else toast("Lukt alleen met root. Zonder root: 'Verbergen uit menu' werkt wel.")
+        loadApps()
+    }
+
+    // ---- Terminal: shell-commando's (via su indien aanwezig, anders gewone rechten)
+    private val _term = MutableStateFlow("Carro-terminal. Typ een commando en druk op Uitvoeren.\nMet root draaien commando's als root (su), anders met gewone app-rechten.\n")
+    val terminal: StateFlow<String> = _term.asStateFlow()
+    fun clearTerminal() { _term.value = "" }
+
+    fun runCommand(cmd: String) {
+        val c = cmd.trim()
+        if (c.isEmpty()) return
+        _term.value += "\n$ $c\n"
+        viewModelScope.launch(Dispatchers.IO) {
+            val r = RootShell.run(listOf(c), timeoutMs = 20_000)
+            val out = r.output.ifBlank { if (r.ok) "(geen uitvoer)" else "(mislukt)" }
+            _term.value += out.trimEnd() + "\n"
+        }
+    }
+
+        fun deviceInfo(): List<Pair<String, String>> {
         val ctx: Context = getApplication()
         val dm = ctx.resources.displayMetrics
         val stat = StatFs(Environment.getDataDirectory().path)

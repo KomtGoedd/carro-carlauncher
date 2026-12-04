@@ -82,6 +82,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     val carPlay = g.carPlay
 
+    /** App-lade zonder de verborgen apps (Dev Settings › Apps). */
+    val visibleApps = combine(apps.apps, prefs.state) { list, s ->
+        list.filter { it.packageName !in s.hiddenApps }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val home: StateFlow<HomeUiState> = combine(
         clock, drive.info, media.nowPlaying, media.access, apps.apps, prefs.state, g.status.status, carPlay.phone,
         NavState.nav, g.phoneLink.paused, g.phone.contacts, g.quick.state, ProjectionState.hint,
