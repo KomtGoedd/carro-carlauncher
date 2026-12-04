@@ -93,6 +93,7 @@ interface DevActions {
     fun openAndroidSettings()
     fun openCarSettings()
     fun exportDiagnostics()
+    fun exportSystem() {}
     fun checkRoot() {}
     fun disableOldLaunchers() {}
     fun restoreOldLaunchers() {}
@@ -303,6 +304,7 @@ private fun ColumnScope.SystemInfo(info: List<Pair<String, String>>, actions: De
         }
         Card(Modifier.weight(1f)) {
             Link("Diagnose tonen (voor Claude)", "Maak een foto van elke pagina en stuur ze op · zonder contacten of nummers") { actions.showDiagnostics() }
+            Link("Systeem exporteren (voor Claude)", "Zet launcher + vendor-apps + systeeminfo als zip in Download/Carro") { actions.exportSystem() }
             Link("Diagnoserapport exporteren", "Info + controles + log → Download/Carro") { actions.exportDiagnostics() }
             Link("Launcher herstarten", "Carro opnieuw laden") { actions.restartLauncher() }
             Link("Headunit herstarten", "Volledige herstart (root)") { actions.reboot() }

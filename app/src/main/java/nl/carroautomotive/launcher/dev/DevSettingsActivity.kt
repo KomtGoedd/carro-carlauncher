@@ -208,6 +208,7 @@ class DevSettingsActivity : ComponentActivity() {
             if (i != null) open(i) else vm.toast("Geen auto-instellingen-app gevonden. Kies er een via Instellingen › Startscherm indelen.")
         }
         override fun exportDiagnostics() = vm.exportDiagnostics()
+        override fun exportSystem() = vm.exportSystem()
         override fun checkRoot() = vm.checkRoot()
         override fun disableOldLaunchers() = vm.disableOldLaunchers()
         override fun restoreOldLaunchers() = vm.restoreOldLaunchers()

@@ -307,6 +307,11 @@ class DevViewModel(app: Application) : AndroidViewModel(app) {
     val terminal: StateFlow<String> = _term.asStateFlow()
     fun clearTerminal() { _term.value = "" }
 
+    fun exportSystem() = busy("Systeem verzamelen… (kan even duren)") {
+        val r = nl.carroautomotive.launcher.system.SystemExport.export(getApplication())
+        toast("Opgeslagen: ${r.path} — ${r.summary}")
+    }
+
     fun runCommand(cmd: String) {
         val c = cmd.trim()
         if (c.isEmpty()) return
