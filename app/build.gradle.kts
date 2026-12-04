@@ -15,8 +15,8 @@ android {
         applicationId = "nl.carroautomotive.launcher"
         minSdk = 24          // Android 7.0 — ook oudere Junsun-units
         targetSdk = 34
-        versionCode = 16
-        versionName = "1.8.1"
+        versionCode = 17
+        versionName = "1.8.2"
 
         // Standaard-pincode voor Dev Settings. Zet je eigen pin in carro.properties (staat niet in git):
         //   devPin=123456
@@ -48,6 +48,11 @@ android {
                 storePassword = p.getProperty("storePassword")
                 keyAlias = p.getProperty("keyAlias")
                 keyPassword = p.getProperty("keyPassword")
+                // v1 (JAR) óók aanzetten: sommige goedkope headunits (Podofo e.d.) weigeren anders
+                // met "chain validation failed". v1 + v2 + v3 = breedst compatibel.
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }

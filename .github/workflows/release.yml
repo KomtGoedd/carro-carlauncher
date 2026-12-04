@@ -48,6 +48,15 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
 
+      - name: v1-handtekening forceren (compatibel met oudere units)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CARRO_KEYSTORE_PASSWORD }}
+        run: |
+          APKSIGNER=$(find "$ANDROID_SDK_ROOT" "$ANDROID_HOME" -name apksigner 2>/dev/null | sort -V | tail -1)
+          test -n "$APKSIGNER" || { echo "apksigner niet gevonden"; exit 1; }
+          "$APKSIGNER" sign --ks carro-release.p12 --ks-pass "pass:$KEYSTORE_PASSWORD" --ks-key-alias carro             --min-sdk-version 19 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true             app/build/outputs/apk/release/app-release.apk
+          "$APKSIGNER" verify -v --min-sdk-version 19 app/build/outputs/apk/release/app-release.apk | grep -i "scheme ("
+
       - name: Update klaarzetten
         run: |
           NOTES=$(git tag -l --format='%(contents)' "${GITHUB_REF_NAME}" | head -c 500)
