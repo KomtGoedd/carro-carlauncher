@@ -29,9 +29,9 @@ object SystemExport {
 
     data class Result(val path: String, val summary: String)
 
-    fun export(context: Context): Result {
+    fun export(context: Context, withApks: Boolean = true): Result {
         val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())
-        val name = "carro-export-$stamp.zip"
+        val name = (if (withApks) "carro-export-" else "carro-info-") + stamp + ".zip"
         var included = 0
         var skipped = 0
         val stream = openDownloads(context, name)
@@ -61,8 +61,9 @@ object SystemExport {
             zip.text("logcat.txt", sh("logcat -d -t 2000"))
             zip.text("su.txt", RootShell.suReport())
 
-            // --- APK's van launcher + vendor-apps ---
+            // --- APK's van launcher + vendor-apps (optioneel; weglaten = kleine, uploadbare zip) ---
             val pm = context.packageManager
+            if (withApks) {
             val self = context.packageName
             @Suppress("DEPRECATION")
             val packages = pm.getInstalledApplications(0)
@@ -76,6 +77,7 @@ object SystemExport {
                 val src = ai.sourceDir?.let { File(it) } ?: continue
                 if (!src.exists() || src.length() > 80L * 1024 * 1024) { skipped++; continue }
                 runCatching { zip.file("apks/${ai.packageName}.apk", src); included++ }.onFailure { skipped++ }
+            }
             }
             zip.text("README.txt", "Open eerst info.txt, packages.txt en partitions.txt.\n" +
                 "apks/ bevat de fabriekslauncher en vendor-apps ($included APK's; $skipped overgeslagen).\n" +
