@@ -34,6 +34,29 @@ object RootShell {
         return ok
     }
 
+    /** Voert een commando uit met gewone app-rechten (geen su). */
+    suspend fun runShell(command: String, timeoutMs: Long = 20_000): Result = withContext(Dispatchers.IO) {
+        val process = try {
+            ProcessBuilder("sh", "-c", command).redirectErrorStream(true).start()
+        } catch (e: Exception) {
+            return@withContext Result(-1, e.message.orEmpty())
+        }
+        val reader = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async { process.inputStream.bufferedReader().readText() }
+        val code = withTimeoutOrNull(timeoutMs) { runInterruptible { process.waitFor() } }
+        if (code == null) { process.destroy(); reader.cancel(); Result(-2, "time-out na ${timeoutMs / 1000}s") }
+        else Result(code, reader.await().trim())
+    }
+
+    /** Zoekt su-bestanden en of ze uitvoerbaar zijn (diagnose). */
+    fun suReport(): String = suLocations.joinToString("\n") { path ->
+        val f = File(path)
+        "$path: " + when {
+            !f.exists() -> "niet aanwezig"
+            f.canExecute() -> "aanwezig, uitvoerbaar"
+            else -> "aanwezig, NIET uitvoerbaar"
+        }
+    }
+
     suspend fun run(commands: List<String>, timeoutMs: Long = 30_000): Result = withContext(Dispatchers.IO) {
         val process = try {
             ProcessBuilder("su").redirectErrorStream(true).start()

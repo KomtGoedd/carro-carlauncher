@@ -303,7 +303,7 @@ class DevViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- Terminal: shell-commando's (via su indien aanwezig, anders gewone rechten)
-    private val _term = MutableStateFlow("Carro-terminal. Typ een commando en druk op Uitvoeren.\nMet root draaien commando's als root (su), anders met gewone app-rechten.\n")
+    private val _term = MutableStateFlow("Carro-terminal. Typ een commando en druk op Uitvoeren.\nMet root draaien commando's als root; anders met gewone app-rechten.\nTip: typ 'sucheck' om te zien of er su-bestanden zijn.\n")
     val terminal: StateFlow<String> = _term.asStateFlow()
     fun clearTerminal() { _term.value = "" }
 
@@ -312,8 +312,12 @@ class DevViewModel(app: Application) : AndroidViewModel(app) {
         if (c.isEmpty()) return
         _term.value += "\n$ $c\n"
         viewModelScope.launch(Dispatchers.IO) {
-            val r = RootShell.run(listOf(c), timeoutMs = 20_000)
-            val out = r.output.ifBlank { if (r.ok) "(geen uitvoer)" else "(mislukt)" }
+            // Ingebouwde diagnose
+            if (c == "sucheck") { _term.value += RootShell.suReport() + "\n"; return@launch }
+            val root = RootShell.isRootAvailable()
+            // Met root via su, anders gewoon met app-rechten (zodat id/getprop altijd werken)
+            val r = if (root) RootShell.run(listOf(c), timeoutMs = 20_000) else RootShell.runShell(c)
+            val out = r.output.ifBlank { if (r.ok) "(geen uitvoer)" else "(mislukt, code ${r.exitCode})" }
             _term.value += out.trimEnd() + "\n"
         }
     }
