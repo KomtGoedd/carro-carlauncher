@@ -83,11 +83,17 @@ class QuickSettings(private val context: Context) {
         return null
     }
 
-    /** Null = gelukt; anders het wifi-scherm (Android 10+ staat aan/uit door apps niet meer toe). */
+    /** Wifi direct aan/uit, zonder door te sturen naar de wifi-pagina. Null = gelukt (altijd, geen redirect). */
     @Suppress("DEPRECATION")
     fun toggleWifi(): Intent? {
-        val ok = runCatching { wifi?.setWifiEnabled(!(wifi.isWifiEnabled)) == true }.getOrDefault(false)
+        runCatching { wifi?.let { it.isWifiEnabled = !it.isWifiEnabled } }
         refresh()
-        return if (ok) null else Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return null
+    }
+
+    /** Wifi aanzetten bij opstarten (saved netwerken verbinden dan vanzelf). */
+    @Suppress("DEPRECATION")
+    fun ensureWifiOn() {
+        runCatching { if (wifi?.isWifiEnabled == false) wifi.isWifiEnabled = true }
     }
 }

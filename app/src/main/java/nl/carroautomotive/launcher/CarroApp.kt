@@ -46,7 +46,7 @@ class CarroApp : Application() {
         updater = nl.carroautomotive.launcher.update.Updater(this).also { it.startPeriodicChecks() }
         phoneLink = nl.carroautomotive.launcher.carplay.PhoneLinkController(this)
         bt = nl.carroautomotive.launcher.bluetooth.BtManager(this).also { it.start() }
-        quick = nl.carroautomotive.launcher.system.QuickSettings(this)
+        quick = nl.carroautomotive.launcher.system.QuickSettings(this).also { it.ensureWifiOn() }
         callOverlay = nl.carroautomotive.launcher.phone.CallOverlay(this, sound)
         // Zodra de unit met wifi verbindt (bijv. thuis op de oprit): kijken of de pc een update klaar heeft
         var lastWifiCheck = 0L

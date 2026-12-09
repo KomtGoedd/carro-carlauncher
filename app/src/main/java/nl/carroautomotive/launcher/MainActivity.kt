@@ -331,7 +331,11 @@ class MainActivity : ComponentActivity() {
     private val homeActions = object : HomeActions {
         override fun openNavigation() = openRole(DefaultApps.Role.NAVIGATION)
         // Speelt er iets (ook Bluetooth van de telefoon)? Dan het grote Carro-scherm, anders de muziek-app
-        override fun openMusic() { if (vm.media.nowPlaying.value != null) overlay = Overlay.NowPlaying else openRole(DefaultApps.Role.MUSIC) }
+        override fun openMusic() {
+            // Direct naar Bluetooth-muziek (Carro Nu speelt) i.p.v. Spotify; alleen een app openen als er niets speelt én geen BT-telefoon hangt
+            val btConnected = (application as CarroApp).bt.state.value.paired.any { it.audio }
+            if (vm.media.nowPlaying.value != null || btConnected) overlay = Overlay.NowPlaying else openRole(DefaultApps.Role.MUSIC)
+        }
         override fun openPhone() = openRole(DefaultApps.Role.PHONE)
         override fun playPause() = vm.media.playPause()
         override fun next() { vm.media.next() }

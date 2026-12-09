@@ -151,7 +151,7 @@ fun BluetoothScreen(state: BtState, actions: BtActions) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 item { Caption("GEKOPPELD") }
                 if (state.paired.isEmpty()) item { Hint("Nog geen apparaten gekoppeld.") }
-                items(state.paired, key = { "p" + it.address }) { d -> PairedRow(d, actions) }
+                items(state.paired, key = { "p" + it.address }) { d -> PairedRow(d, d.address in state.connecting, actions) }
                 item { Spacer(Modifier.height(8.dp)); Caption(if (state.discovering) "BESCHIKBAAR · ZOEKEN…" else "BESCHIKBAAR") }
                 if (state.found.isEmpty()) item {
                     Hint(if (state.discovering) "Zoeken naar telefoons in de buurt…" else "Tik op Zoeken om telefoons in de buurt te vinden.")
@@ -176,7 +176,7 @@ private fun icon(k: BtDev.Kind): ImageVector = when (k) {
 }
 
 @Composable
-private fun PairedRow(d: BtDev, actions: BtActions) {
+private fun PairedRow(d: BtDev, connecting: Boolean, actions: BtActions) {
     var confirm by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarroColors.SurfaceHigh)
@@ -191,10 +191,14 @@ private fun PairedRow(d: BtDev, actions: BtActions) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(d.displayName, style = Carro.type.title.copy(fontSize = 18.sp), color = CarroColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(d.statusText, style = Carro.type.label, color = if (d.connected) CarroColors.RedOnDark else CarroColors.TextDim)
+                Text(if (connecting && !d.connected) "Verbinden…" else d.statusText, style = Carro.type.label, color = if (d.connected || connecting) CarroColors.RedOnDark else CarroColors.TextDim)
             }
-            Pill(if (d.connected) "Verbreken" else "Verbinden", primary = !d.connected) {
-                if (d.connected) actions.disconnect(d.address) else actions.connect(d.address)
+            if (connecting && !d.connected) {
+                Text("Verbinden…", style = Carro.type.label, color = CarroColors.RedOnDark, modifier = Modifier.padding(horizontal = 14.dp))
+            } else {
+                Pill(if (d.connected) "Verbreken" else "Verbinden", primary = !d.connected) {
+                    if (d.connected) actions.disconnect(d.address) else actions.connect(d.address)
+                }
             }
             Spacer(Modifier.width(8.dp))
             Box(

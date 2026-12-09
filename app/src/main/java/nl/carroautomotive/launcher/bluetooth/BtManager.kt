@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import nl.carroautomotive.launcher.phone.HfpClient
 
 @Immutable
@@ -26,6 +28,8 @@ data class BtState(
     val discovering: Boolean = false,
     val paired: List<BtDev> = emptyList(),
     val found: List<BtDev> = emptyList(),
+    /** Adressen waarmee we nu verbinding proberen te maken ('Verbinden…'). */
+    val connecting: Set<String> = emptySet(),
 )
 
 /**
@@ -39,6 +43,10 @@ class BtManager(private val context: Context) {
     private val adapter: BluetoothAdapter? get() = context.getSystemService(BluetoothManager::class.java)?.adapter
     private val proxies = HashMap<Int, BluetoothProfile>()
     private val found = LinkedHashMap<String, BluetoothDevice>()
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    private val store = context.getSharedPreferences("carro_bt", Context.MODE_PRIVATE)
+    private val connecting = java.util.Collections.synchronizedSet(HashSet<String>())
+    private var autoConnectTried = false
     private val _state = MutableStateFlow(BtState(supported = adapter != null))
     val state: StateFlow<BtState> = _state.asStateFlow()
     private var started = false
@@ -69,9 +77,18 @@ class BtManager(private val context: Context) {
         }
         ContextCompat.registerReceiver(context, object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
-                if (i.action == BluetoothDevice.ACTION_FOUND) {
-                    @Suppress("DEPRECATION")
-                    i.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)?.let { d -> found[d.address] = d }
+                when (i.action) {
+                    BluetoothDevice.ACTION_FOUND -> {
+                        @Suppress("DEPRECATION")
+                        i.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)?.let { d -> found[d.address] = d }
+                    }
+                    BluetoothDevice.ACTION_ACL_CONNECTED -> {
+                        @Suppress("DEPRECATION")
+                        i.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)?.let { d -> store.edit().putString("last", d.address).apply() }
+                    }
+                    BluetoothAdapter.ACTION_STATE_CHANGED -> {
+                        if (i.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1) == BluetoothAdapter.STATE_ON) { autoConnectTried = false; autoConnectLast() }
+                    }
                 }
                 refresh()
             }
@@ -89,6 +106,7 @@ class BtManager(private val context: Context) {
                 enabled = a.isEnabled,
                 unitName = a.name.orEmpty(),
                 discovering = a.isDiscovering,
+                connecting = connecting.toSet(),
                 paired = BtDev.sorted(bonded.map { toDev(it) }),
                 found = found.values.filter { it.address !in bondedAddrs || it.bondState == BluetoothDevice.BOND_BONDING }
                     .map { toDev(it) }.sortedBy { it.displayName.lowercase() },
@@ -143,9 +161,28 @@ class BtManager(private val context: Context) {
     /** Verbinden voor bellen én muziek. */
     fun connect(address: String): Boolean {
         val d = device(address) ?: return false
-        val ok = listOf(HEADSET_CLIENT, A2DP_SINK).map { invoke(it, "connect", d) }
-        refresh()
-        return ok.any { it }
+        connecting.add(address); refresh()
+        scope.launch {
+            listOf(HEADSET_CLIENT, A2DP_SINK).forEach { invoke(it, "connect", d) }
+            // tot 12s wachten op daadwerkelijke verbinding, dan status opschonen
+            repeat(12) { kotlinx.coroutines.delay(1000); if (connected(HEADSET_CLIENT, d) || connected(A2DP_SINK, d)) return@repeat }
+            connecting.remove(address); refresh()
+        }
+        return true
+    }
+
+    /** Verbind automatisch met het laatst verbonden apparaat (bij opstarten / Bluetooth aan). */
+    fun autoConnectLast() {
+        val a = adapter ?: return
+        if (autoConnectTried || !a.isEnabled) return
+        autoConnectTried = true
+        val last = store.getString("last", null) ?: a.bondedDevices?.firstOrNull()?.address ?: return
+        scope.launch {
+            kotlinx.coroutines.delay(2500) // Bluetooth laten opstarten
+            if (a.bondedDevices?.any { it.address == last } == true &&
+                !(connected(HEADSET_CLIENT, device(last) ?: return@launch) || connected(A2DP_SINK, device(last)!!))
+            ) connect(last)
+        }
     }
 
     fun disconnect(address: String): Boolean {
