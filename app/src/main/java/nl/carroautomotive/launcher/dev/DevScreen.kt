@@ -102,6 +102,8 @@ interface DevActions {
     fun installBootAnimation() {}
     fun restoreBootAnimation() {}
     fun setVendorCallUi(disabled: Boolean) {}
+    fun setPodofoMode(on: Boolean) {}
+    fun resetToDefaults() {}
     fun loadApps() {}
     fun setAppHidden(pkg: String, hidden: Boolean) {}
     fun setAppEnabled(pkg: String, enabled: Boolean) {}
@@ -133,6 +135,7 @@ fun DevScreen(
     apps: List<DevViewModel.AppItem> = emptyList(),
     terminal: String = "",
     hasRoot: Boolean = false,
+    podofoMode: Boolean = false,
 ) {
     Row(Modifier.fillMaxSize().background(CarroColors.Black)) {
         // ---------------- navigatie
@@ -191,7 +194,7 @@ fun DevScreen(
                     DevSection.SECURITY -> Security(isDefaultPin, actions)
                     DevSection.APPS -> AppsSection(apps, hasRoot, actions)
                     DevSection.TERMINAL -> TerminalSection(terminal, actions)
-                    DevSection.ROOT -> RootSection(root, actions)
+                    DevSection.ROOT -> RootSection(root, podofoMode, actions)
                 }
             }
         }
@@ -400,7 +403,7 @@ private fun ColumnScope.TerminalSection(output: String, actions: DevActions) {
 // ------------------------------------------------------------------------- root & systeem
 
 @Composable
-private fun ColumnScope.RootSection(r: RootState, actions: DevActions) {
+private fun ColumnScope.RootSection(r: RootState, podofoMode: Boolean, actions: DevActions) {
     Text("Root & systeem", style = Carro.type.headline, color = CarroColors.Text)
     Text(
         when (r.root) {
@@ -410,6 +413,15 @@ private fun ColumnScope.RootSection(r: RootState, actions: DevActions) {
         },
         style = Carro.type.body, color = CarroColors.TextDim,
     )
+    Spacer(Modifier.height(16.dp))
+    Card {
+        Toggle(
+            "Podofo-modus",
+            "Zet alles aan voor het volledige Carro-belscherm op Podofo/Jancar-units: belscherm boven alles, bellen via de Bluetooth-dienst, audio blijft actief.",
+            podofoMode,
+        ) { actions.setPodofoMode(it) }
+        Link("Terug naar standaardinstellingen", "Zet Podofo-modus uit en herstelt de normale instellingen") { actions.resetToDefaults() }
+    }
     Spacer(Modifier.height(16.dp))
     Card(Modifier.verticalScroll(rememberScrollState())) {
         Link("Root controleren", when (r.root) { true -> "Beschikbaar"; false -> "Niet beschikbaar"; null -> "…" }) { actions.checkRoot() }

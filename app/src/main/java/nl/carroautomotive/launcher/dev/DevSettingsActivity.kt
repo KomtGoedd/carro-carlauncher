@@ -112,10 +112,12 @@ class DevSettingsActivity : ComponentActivity() {
                         val root by vm.rootState.collectAsStateWithLifecycle()
                         val apps by vm.appList.collectAsStateWithLifecycle()
                         val term by vm.terminal.collectAsStateWithLifecycle()
+                        val prefs by (application as CarroApp).prefs.state.collectAsStateWithLifecycle()
                         DevScreen(
                             section, { section = it }, results, running, toggles, caps,
                             remember(caps) { vm.deviceInfo() }, vm.pin.isDefaultPin, actions, root,
                             apps = apps, terminal = term, hasRoot = root.root == true,
+                            podofoMode = prefs.podofoMode,
                         )
                     }
                     Mode.PIN_OLD -> PinPad("Huidige pincode", "Stap 1 van 3", { pin ->
@@ -217,6 +219,8 @@ class DevSettingsActivity : ComponentActivity() {
         override fun installBootAnimation() = vm.installBootAnimation()
         override fun restoreBootAnimation() = vm.restoreBootAnimation()
         override fun setVendorCallUi(disabled: Boolean) = vm.setVendorCallUi(disabled)
+        override fun setPodofoMode(on: Boolean) = vm.setPodofoMode(on)
+        override fun resetToDefaults() = vm.resetToDefaults()
         override fun loadApps() = vm.loadApps()
         override fun setAppHidden(pkg: String, hidden: Boolean) = vm.setAppHidden(pkg, hidden)
         override fun setAppEnabled(pkg: String, enabled: Boolean) = vm.setAppEnabled(pkg, enabled)

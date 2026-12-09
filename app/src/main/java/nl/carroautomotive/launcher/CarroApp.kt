@@ -140,7 +140,7 @@ class CarroApp : Application() {
         // Geen Telecom (bijv. Jancar/vendor-firmware): de fabrieks-belbalk (TYPE_SYSTEM_ERROR) ligt
         // hoe dan ook bovenop en handelt het gesprek af. Carro's overlay forceren geeft alleen CPU-last
         // en crashes, dus die tonen we dan niet.
-        if (!CallManager.telecomBound) return
+        if (!CallManager.telecomBound && !prefs.state.value.podofoMode) return
         // Carro is de echte belafhandelaar → belscherm als venster boven alles.
         if (callOverlay.allowed()) {
             main.postDelayed({ if (CallManager.calls.value.isNotEmpty() && !callOverlay.showing) callOverlay.show() }, 0)

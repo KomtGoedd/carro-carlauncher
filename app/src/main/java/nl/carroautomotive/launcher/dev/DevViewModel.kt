@@ -3,6 +3,8 @@ package nl.carroautomotive.launcher.dev
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Environment
@@ -110,6 +112,39 @@ class DevViewModel(app: Application) : AndroidViewModel(app) {
             else "Lukt alleen met root. Zonder root: gebruik 'carro-tools' op de PC (optie 3), of zet 'Belscherm boven alles' aan in Carro Telefoon.",
         )
         refreshRoot()
+    }
+
+    /**
+     * Podofo-modus: alles aan voor het volledige Carro-belscherm op vendor-firmware zonder Telecom
+     * (Jancar/Podofo). Forceert het Carro-belscherm (zie CarroApp), houdt Bluetooth-audio actief en
+     * hervat muziek automatisch. Zonder overlay-recht vraagt hij dat eerst, want anders komt het
+     * belscherm niet boven de fabrieks-popup.
+     */
+    fun setPodofoMode(on: Boolean) {
+        g.prefs.setPodofoMode(on)
+        if (on) {
+            g.prefs.setBtAudioKeepAlive(true)
+            g.prefs.setAutoResume(true)
+            if (!g.callOverlay.allowed()) {
+                toast("Zet nog 'boven andere apps' aan voor Carro, anders blijft de fabrieks-popup erboven.")
+                _openIntent.value = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getApplication<Application>().packageName),
+                )
+            } else {
+                toast("Podofo-modus aan. Het Carro-belscherm neemt nu alle gesprekken over.")
+            }
+        } else {
+            toast("Podofo-modus uit.")
+        }
+    }
+
+    /** Terug naar standaard: Podofo-modus uit en de normale instellingen terug. */
+    fun resetToDefaults() {
+        g.prefs.setPodofoMode(false)
+        g.prefs.setBtAudioKeepAlive(true)
+        g.prefs.setAutoResume(true)
+        toast("Standaardinstellingen hersteld.")
     }
 
     private val _caps = MutableStateFlow(DevCapabilities())

@@ -15,8 +15,8 @@ android {
         applicationId = "nl.carroautomotive.launcher"
         minSdk = 24          // Android 7.0 — ook oudere Junsun-units
         targetSdk = 34
-        versionCode = 22
-        versionName = "2.0.1"
+        versionCode = 23
+        versionName = "2.1.0"
 
         // Standaard-pincode voor Dev Settings. Zet je eigen pin in carro.properties (staat niet in git):
         //   devPin=123456
