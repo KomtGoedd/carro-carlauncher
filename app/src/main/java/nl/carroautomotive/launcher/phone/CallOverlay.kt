@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -82,11 +83,9 @@ class CallOverlay(private val context: Context, private val sound: SoundFx) {
         runCatching { wm.addView(v, params(full = true)) }.onSuccess { view = v }.onFailure { o.stop() }
     }
 
-    /** Opnieuw bovenop leggen (de fabriekspopup verschijnt soms net ná ons venster). */
-    fun raise() {
-        val v = view ?: return
-        runCatching { wm.removeView(v); wm.addView(v, params(full = !minimized)) }
-    }
+    /** Niets te doen: het venster staat er al. (Vroeger werd de view hier steeds verwijderd/opnieuw
+     *  toegevoegd, wat CPU verbrandde en meet-crashes gaf, terwijl een SYSTEM_ERROR-balk er toch boven ligt.) */
+    fun raise() = Unit
 
     fun hide() {
         view?.let { v -> runCatching { wm.removeView(v) } }
@@ -95,19 +94,21 @@ class CallOverlay(private val context: Context, private val sound: SoundFx) {
     }
 
     private fun minimize(min: Boolean) {
+        // Alleen de inhoud wisselt (groot scherm ↔ balk bovenin); het venster blijft schermvullend.
         minimized = min
-        view?.let { v -> runCatching { wm.updateViewLayout(v, params(full = !min)) } }
     }
 
     @Suppress("DEPRECATION")
+    // Altijd een begrensd, schermvullend venster. De verkleinde balk tekenen we ín dat venster,
+    // zodat de inhoud nooit met onbegrensde constraints wordt opgemeten (dat gaf de StackOverflow).
     private fun params(full: Boolean) = WindowManager.LayoutParams(
-        if (full) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT,
-        if (full) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
         if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or (if (full) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE),
+            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
         PixelFormat.TRANSLUCENT,
-    ).apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; y = if (full) 0 else 16 }
+    ).apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL }
 
     @Composable
     private fun Content() {
@@ -116,7 +117,11 @@ class CallOverlay(private val context: Context, private val sound: SoundFx) {
         val call = calls.firstOrNull { it.state == CallUi.State.RINGING } ?: calls.firstOrNull() ?: return
         // Inkomend gesprek: altijd groot
         LaunchedEffect(call.state) { if (minimized && call.state == CallUi.State.RINGING) minimize(false) }
-        if (minimized) Pill(call) else InCall(call, calls.size, audio, actions, onMinimize = { minimize(true) })
+        if (minimized) {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.TopCenter) { Pill(call) }
+        } else {
+            InCall(call, calls.size, audio, actions, onMinimize = { minimize(true) })
+        }
     }
 
     @Composable

@@ -89,8 +89,10 @@ object CallManager {
         override fun onDetailsChanged(call: Call, details: Call.Details) = publish()
     }
 
-    internal fun attach(s: InCallService) { service = s }
-    internal fun detach() { service = null; live.clear(); ids.clear(); publish() }
+    /** True zodra Android Telecom gesprekken aan Carro geeft (Carro is dan echt de belafhandelaar). */
+    @Volatile var telecomBound = false; private set
+    internal fun attach(s: InCallService) { service = s; telecomBound = true }
+    internal fun detach() { service = null; telecomBound = false; live.clear(); ids.clear(); publish() }
 
     internal fun added(call: Call) {
         val id = nextId++
