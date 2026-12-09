@@ -18,6 +18,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Update-server: update.json en de nieuwe APK ophalen, en die installeren -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Carro Bridge: wifi-server voor het PC-dashboard -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- De update-server op de pc vinden via een wifi-broadcast -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -137,6 +141,28 @@
                 <data android:scheme="tel" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".bridge.BridgeActivity"
+            android:exported="true"
+            android:icon="@mipmap/ic_dev"
+            android:roundIcon="@mipmap/ic_dev"
+            android:label="Carro Bridge"
+            android:launchMode="singleTask"
+            android:taskAffinity="nl.carroautomotive.launcher.bridge"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|smallestScreenSize|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".bridge.BridgeService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <service
             android:name=".phone.CarroInCallService"

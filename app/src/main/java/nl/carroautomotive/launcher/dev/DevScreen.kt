@@ -95,6 +95,7 @@ interface DevActions {
     fun exportDiagnostics()
     fun exportSystem() {}
     fun exportInfo() {}
+    fun openBridge() {}
     fun checkRoot() {}
     fun disableOldLaunchers() {}
     fun restoreOldLaunchers() {}
@@ -309,6 +310,7 @@ private fun ColumnScope.SystemInfo(info: List<Pair<String, String>>, actions: De
             Link("Systeem + apps exporteren (groot)", "Ook de launcher + vendor-apps; kan te groot zijn om te uploaden") { actions.exportSystem() }
             Link("Diagnoserapport exporteren", "Info + controles + log → Download/Carro") { actions.exportDiagnostics() }
             Link("Launcher herstarten", "Carro opnieuw laden") { actions.restartLauncher() }
+            Link("Carro Bridge (pc-dashboard)", "Bedien/test de tablet vanaf je pc-browser via wifi") { actions.openBridge() }
             Link("Headunit herstarten", "Volledige herstart (root)") { actions.reboot() }
             Link("Herstart naar recovery", "Alleen voor service (root)") { actions.rebootRecovery() }
         }

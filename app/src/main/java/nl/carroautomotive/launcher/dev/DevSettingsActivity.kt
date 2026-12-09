@@ -209,6 +209,7 @@ class DevSettingsActivity : ComponentActivity() {
         }
         override fun exportDiagnostics() = vm.exportDiagnostics()
         override fun exportSystem() = vm.exportSystem(true)
+        override fun openBridge() { startActivity(android.content.Intent(this@DevSettingsActivity, nl.carroautomotive.launcher.bridge.BridgeActivity::class.java)) }
         override fun exportInfo() = vm.exportSystem(false)
         override fun checkRoot() = vm.checkRoot()
         override fun disableOldLaunchers() = vm.disableOldLaunchers()
