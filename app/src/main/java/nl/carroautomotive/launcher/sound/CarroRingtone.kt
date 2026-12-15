@@ -27,6 +27,24 @@ class RingtoneProvider : ContentProvider() {
     override fun openAssetFile(uri: Uri, mode: String): AssetFileDescriptor? =
         if (mode != "r") null else context?.resources?.openRawResourceFd(R.raw.carro_ring)
 
+    /**
+     * Ook de gewone bestandsroute (o.a. `content read` en sommige spelers vragen een heel bestand,
+     * geen stuk uit de APK): een kopie in de app-opslag, ververst als de beltoon verandert.
+     */
+    override fun openFile(uri: Uri, mode: String): android.os.ParcelFileDescriptor? {
+        if (mode != "r") return null
+        val ctx = context ?: return null
+        val file = java.io.File(ctx.noBackupFilesDir, "carro_ring.wav")
+        ctx.resources.openRawResourceFd(R.raw.carro_ring).use { fd ->
+            if (!file.exists() || file.length() != fd.length) {
+                val tmp = java.io.File(file.path + ".tmp")
+                fd.createInputStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                tmp.renameTo(file)
+            }
+        }
+        return android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+    }
+
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, sort: String?): Cursor {
         val size = runCatching { context?.resources?.openRawResourceFd(R.raw.carro_ring)?.use { it.length } }.getOrNull() ?: 0L
         val all = mapOf<String, Any>(

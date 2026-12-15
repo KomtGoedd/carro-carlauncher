@@ -174,7 +174,7 @@ class CarroApp : Application() {
         // en crashes, dus die tonen we dan niet.
         if (!nl.carroautomotive.launcher.phone.CallScreenPolicy.show(CallManager.telecomBound, prefs.state.value.podofoMode, jancar)) return
         // Carro is de echte belafhandelaar → belscherm als venster boven alles.
-        if (callOverlay.allowed()) {
+        if (nl.carroautomotive.launcher.phone.CallScreenPolicy.useOverlay(jancar, callOverlay.allowed())) {
             main.postDelayed({ if (CallManager.calls.value.isNotEmpty() && !callOverlay.showing) callOverlay.show() }, 0)
             return
         }
