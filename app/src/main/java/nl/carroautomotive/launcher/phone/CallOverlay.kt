@@ -29,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
@@ -128,18 +127,18 @@ class CallOverlay(private val context: Context, private val sound: SoundFx) {
     private fun Pill(call: CallUi) {
         val now = nl.carroautomotive.launcher.ui.components.tickingClock(call.state == CallUi.State.ACTIVE, { System.currentTimeMillis() }, key = call.connectedAt)
         Row(
-            Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.Surface)
+            Modifier.background(CarroColors.Surface, RoundedCornerShape(100.dp))
                 .pressable(sound = SoundFx.Kind.OPEN) { minimize(false) }.padding(start = 22.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(CarroColors.Success))
+            Box(Modifier.size(10.dp).background(CarroColors.Success, CircleShape))
             Spacer(Modifier.width(12.dp))
             Text(call.title, style = Carro.type.label, color = CarroColors.Text, maxLines = 1)
             Spacer(Modifier.width(12.dp))
             if (call.connectedAt > 0) Text(CallClock.format((now - call.connectedAt).coerceAtLeast(0) / 1000), style = Carro.type.label, color = CarroColors.TextDim)
             Spacer(Modifier.width(14.dp))
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(CarroColors.redGradient).pressable(sound = SoundFx.Kind.OPEN) { CallManager.hangup(call.id) },
+                Modifier.size(44.dp).background(CarroColors.redGradient, CircleShape).pressable(sound = SoundFx.Kind.OPEN) { CallManager.hangup(call.id) },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.CallEnd, "Ophangen", tint = Color.White, modifier = Modifier.size(22.dp)) }
         }

@@ -47,7 +47,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -122,7 +121,7 @@ fun SettingsScreen(
     Column(Modifier.fillMaxSize().background(CarroColors.Black)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(56.dp).clip(CircleShape).background(CarroColors.SurfaceHigh).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
+                Modifier.size(56.dp).background(CarroColors.SurfaceHigh, CircleShape).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.ArrowBack, "Terug", tint = CarroColors.Text, modifier = Modifier.size(28.dp)) }
             Spacer(Modifier.width(20.dp))
@@ -212,7 +211,7 @@ fun SettingsScreen(
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Text(title.uppercase(), style = Carro.type.caption, color = CarroColors.TextMuted, modifier = Modifier.padding(start = 8.dp, top = 14.dp, bottom = 10.dp))
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CarroColors.Surface).padding(vertical = 6.dp),
+        Modifier.fillMaxWidth().background(CarroColors.Surface, RoundedCornerShape(24.dp)).padding(vertical = 6.dp),
         content = content,
     )
 }
@@ -256,8 +255,7 @@ private fun DisplaySettings(actions: SettingsActions) {
             nl.carroautomotive.launcher.ui.theme.Zoom.steps.forEach { z ->
                 val sel = kotlin.math.abs(zoom - z.factor) < 0.01f
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                        .background(if (sel) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)))
+                    Modifier.weight(1f).background(if (sel) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)), RoundedCornerShape(14.dp))
                         .pressable(sound = SoundFx.Kind.TOGGLE) { actions.setZoom(z.factor) }
                         .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center,
@@ -277,8 +275,7 @@ private fun DisplaySettings(actions: SettingsActions) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(Color(p.light), Color(p.accent), Color(p.dark))))
+                        Modifier.size(44.dp).background(Brush.linearGradient(listOf(Color(p.light), Color(p.accent), Color(p.dark))), CircleShape)
                             .then(if (sel) Modifier.border(3.dp, Color.White, CircleShape) else Modifier),
                         contentAlignment = Alignment.Center,
                     ) { if (sel) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
@@ -305,8 +302,7 @@ private fun DisplaySettings(actions: SettingsActions) {
             nl.carroautomotive.launcher.ui.theme.Perf.entries.forEach { pf ->
                 val sel = pf == nl.carroautomotive.launcher.ui.theme.UiPrefs.perf
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                        .background(if (sel) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)))
+                    Modifier.weight(1f).background(if (sel) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)), RoundedCornerShape(14.dp))
                         .pressable(sound = SoundFx.Kind.TOGGLE) { actions.setPerf(pf.name) }.padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(pf.label, style = Carro.type.label, color = if (sel) Color.White else CarroColors.TextDim, maxLines = 1) }
@@ -320,8 +316,8 @@ private fun DisplaySettings(actions: SettingsActions) {
 fun CarroSwitch(checked: Boolean) {
     val x by animateDpAsState(if (checked) 26.dp else 0.dp, spring(dampingRatio = 0.6f, stiffness = 500f), label = "switch")
     val track by animateColorAsState(if (checked) CarroColors.Red else CarroColors.SurfaceHigher, label = "track")
-    Box(Modifier.size(58.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(track).padding(3.dp)) {
-        Box(Modifier.offset(x = x).size(26.dp).clip(CircleShape).background(Color.White))
+    Box(Modifier.size(58.dp, 32.dp).background(track, RoundedCornerShape(16.dp)).padding(3.dp)) {
+        Box(Modifier.offset(x = x).size(26.dp).background(Color.White, CircleShape))
     }
 }
 

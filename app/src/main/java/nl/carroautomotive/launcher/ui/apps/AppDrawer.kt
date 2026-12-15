@@ -37,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -91,8 +90,7 @@ fun AppDrawer(
             if (onClear != null) {
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(100.dp))
-                        .background(CarroColors.SurfaceHigh)
+                        .background(CarroColors.SurfaceHigh, RoundedCornerShape(100.dp))
                         .pressable(sound = SoundFx.Kind.TOGGLE) { onClear() }
                         .padding(horizontal = 20.dp, vertical = 14.dp),
                 ) { Text("Leegmaken", style = Carro.type.label, color = CarroColors.TextDim) }
@@ -101,8 +99,7 @@ fun AppDrawer(
             Box(
                 Modifier
                     .size(56.dp)
-                    .clip(CircleShape)
-                    .background(CarroColors.SurfaceHigh)
+                    .background(CarroColors.SurfaceHigh, CircleShape)
                     .pressable(sound = SoundFx.Kind.BACK) { onClose() },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.Close, "Sluiten", tint = CarroColors.Text, modifier = Modifier.size(28.dp)) }
@@ -132,8 +129,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
     Row(
         modifier
             .height(56.dp)
-            .clip(RoundedCornerShape(100.dp))
-            .background(CarroColors.SurfaceHigh)
+            .background(CarroColors.SurfaceHigh, RoundedCornerShape(100.dp))
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -173,7 +169,6 @@ private fun AppCell(app: AppEntry, index: Int, onClick: () -> Unit, onLongClick:
                 alpha = appear.value
                 translationY = (1 - appear.value) * 24.dp.toPx()
             }
-            .clip(RoundedCornerShape(20.dp))
             .pressable(sound = SoundFx.Kind.OPEN, onLongClick = onLongClick, onClick = onClick)
             .padding(vertical = 14.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

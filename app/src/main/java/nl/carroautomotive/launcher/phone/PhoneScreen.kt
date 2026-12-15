@@ -77,7 +77,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -201,7 +200,7 @@ private fun Rail(state: PhoneUiState, tab: PhoneTab, onTab: (PhoneTab) -> Unit, 
     Column(Modifier.width(272.dp).fillMaxHeight().background(CarroColors.Surface).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(52.dp).clip(CircleShape).background(CarroColors.SurfaceHigher).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
+                Modifier.size(52.dp).background(CarroColors.SurfaceHigher, CircleShape).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Terug", tint = CarroColors.Text) }
             Spacer(Modifier.width(14.dp))
@@ -216,7 +215,7 @@ private fun Rail(state: PhoneUiState, tab: PhoneTab, onTab: (PhoneTab) -> Unit, 
         val idx = PhoneTab.entries.indexOf(tab)
         val y by animateDpAsState(60.dp * idx, spring(dampingRatio = 0.75f, stiffness = 420f), label = "phonenav")
         Box {
-            Box(Modifier.offset(y = y).fillMaxWidth().height(52.dp).clip(RoundedCornerShape(16.dp)).background(CarroColors.redGradient))
+            Box(Modifier.offset(y = y).fillMaxWidth().height(52.dp).background(CarroColors.redGradient, RoundedCornerShape(16.dp)))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PhoneTab.entries.forEach { t ->
                     val sel = t == tab
@@ -232,7 +231,7 @@ private fun Rail(state: PhoneUiState, tab: PhoneTab, onTab: (PhoneTab) -> Unit, 
                             if (missed > 0) {
                                 Spacer(Modifier.weight(1f))
                                 Box(
-                                    Modifier.clip(CircleShape).background(if (sel) Color.White else CarroColors.Red).padding(horizontal = 8.dp, vertical = 2.dp),
+                                    Modifier.background(if (sel) Color.White else CarroColors.Red, CircleShape).padding(horizontal = 8.dp, vertical = 2.dp),
                                 ) { Text("$missed", style = Carro.type.label.copy(fontSize = 12.sp), color = if (sel) CarroColors.Red else Color.White) }
                             }
                         }
@@ -247,7 +246,7 @@ private fun Rail(state: PhoneUiState, tab: PhoneTab, onTab: (PhoneTab) -> Unit, 
 private fun ConnectedChip(phone: BtPhone?, onClick: () -> Unit) {
     val dot = if (phone != null) Green else CarroColors.TextMuted
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CarroColors.SurfaceHigh)
+        Modifier.fillMaxWidth().background(CarroColors.SurfaceHigh, RoundedCornerShape(18.dp))
             .pressable(pressedScale = 0.98f, onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -257,7 +256,7 @@ private fun ConnectedChip(phone: BtPhone?, onClick: () -> Unit) {
             Text(phone?.name ?: "Geen telefoon", style = Carro.type.label, color = CarroColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (phone != null) "Verbonden" else "Tik om te koppelen", style = Carro.type.label.copy(fontSize = 12.sp), color = CarroColors.TextDim)
         }
-        Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
+        Box(Modifier.size(10.dp).background(dot, CircleShape))
     }
 }
 
@@ -273,13 +272,13 @@ private fun RouteBanner(s: PhoneStatus, actions: PhoneActions) {
         else -> return
     }
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(18.dp)).background(CarroColors.accent(0.12f))
+        Modifier.fillMaxWidth().padding(bottom = 16.dp).background(CarroColors.accent(0.12f), RoundedCornerShape(18.dp))
             .border(1.dp, CarroColors.accent(0.2f), RoundedCornerShape(18.dp)).padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, style = Carro.type.label, color = CarroColors.Text, modifier = Modifier.weight(1f))
         Box(
-            Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.redGradient)
+            Modifier.background(CarroColors.redGradient, RoundedCornerShape(100.dp))
                 .pressable(sound = SoundFx.Kind.OPEN) { onClick() }.padding(horizontal = 18.dp, vertical = 8.dp),
         ) { Text(cta, style = Carro.type.label, color = Color.White) }
     }
@@ -328,7 +327,7 @@ private fun Keypad(state: PhoneUiState, actions: PhoneActions, prefill: String) 
                 Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
                     androidx.compose.animation.AnimatedVisibility(number.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
                         Box(
-                            Modifier.size(64.dp).clip(CircleShape).pressable(sound = SoundFx.Kind.BACK, onLongClick = { number = "" }) { number = number.dropLast(1) },
+                            Modifier.size(64.dp).pressable(sound = SoundFx.Kind.BACK, onLongClick = { number = "" }) { number = number.dropLast(1) },
                             contentAlignment = Alignment.Center,
                         ) { Icon(Icons.AutoMirrored.Rounded.Backspace, "Wissen", tint = CarroColors.TextDim, modifier = Modifier.size(28.dp)) }
                     }
@@ -363,7 +362,7 @@ private fun Keypad(state: PhoneUiState, actions: PhoneActions, prefill: String) 
 @Composable
 private fun Key(d: Char, letters: String, onLong: () -> Unit, onClick: () -> Unit) {
     Box(
-        Modifier.size(86.dp, 64.dp).clip(RoundedCornerShape(22.dp)).background(CarroColors.SurfaceHigh)
+        Modifier.size(86.dp, 64.dp).background(CarroColors.SurfaceHigh, RoundedCornerShape(22.dp))
             .pressable(pressedScale = 0.92f, onLongClick = onLong, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -467,7 +466,7 @@ private fun Favorites(state: PhoneUiState, actions: PhoneActions) {
     LazyVerticalGrid(GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         items(favs, key = { it.id.toString() + it.number }) { c ->
             Column(
-                Modifier.aspectRatio(1.05f).clip(RoundedCornerShape(24.dp)).background(CarroColors.cardGradient)
+                Modifier.aspectRatio(1.05f).background(CarroColors.cardGradient, RoundedCornerShape(24.dp))
                     .border(1.dp, CarroColors.BorderSoft, RoundedCornerShape(24.dp))
                     .pressable(sound = SoundFx.Kind.OPEN) { actions.call(c.number) }.padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
@@ -487,7 +486,7 @@ private fun Devices(state: PhoneUiState, actions: PhoneActions) {
         if (state.phones.isEmpty()) Text("Nog geen telefoons gekoppeld.", style = Carro.type.body, color = CarroColors.TextMuted)
         state.phones.forEach { p ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarroColors.SurfaceHigh).padding(horizontal = 18.dp, vertical = 14.dp),
+                Modifier.fillMaxWidth().background(CarroColors.SurfaceHigh, RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.PhoneAndroid, null, tint = if (p.connected) Green else CarroColors.TextDim, modifier = Modifier.size(26.dp))
@@ -499,7 +498,7 @@ private fun Devices(state: PhoneUiState, actions: PhoneActions) {
             }
         }
         Row(
-            Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.redGradient).pressable(sound = SoundFx.Kind.OPEN) { actions.pair() }
+            Modifier.background(CarroColors.redGradient, RoundedCornerShape(100.dp)).pressable(sound = SoundFx.Kind.OPEN) { actions.pair() }
                 .padding(horizontal = 22.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -539,7 +538,7 @@ private fun Empty(text: String, action: Pair<String, () -> Unit>?) {
         action?.let { (label, onClick) ->
             Spacer(Modifier.height(16.dp))
             Box(
-                Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.SurfaceHigher).pressable(sound = SoundFx.Kind.OPEN, onClick = onClick)
+                Modifier.background(CarroColors.SurfaceHigher, RoundedCornerShape(100.dp)).pressable(sound = SoundFx.Kind.OPEN, onClick = onClick)
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             ) { Text(label, style = Carro.type.label, color = CarroColors.Text) }
         }
@@ -557,7 +556,7 @@ private fun PersonRow(
     onCall: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarroColors.SurfaceHigh)
+        Modifier.fillMaxWidth().background(CarroColors.SurfaceHigh, RoundedCornerShape(20.dp))
             .pressable(pressedScale = 0.98f, sound = SoundFx.Kind.OPEN, onClick = onCall).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -573,7 +572,7 @@ private fun PersonRow(
                 Text(subtitle, style = Carro.type.label, color = CarroColors.TextDim, maxLines = 1)
             }
         }
-        Box(Modifier.size(46.dp).clip(CircleShape).background(Color(0x2622C55E)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(46.dp).background(Color(0x2622C55E), CircleShape), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Call, "Bellen", tint = Green, modifier = Modifier.size(22.dp))
         }
     }
@@ -590,7 +589,7 @@ private fun Avatar(name: String?, size: androidx.compose.ui.unit.Dp) {
     }.orEmpty()
     val color = if (initials.isEmpty()) CarroColors.SurfaceHigher else avatarColors[(name.hashCode() and 0x7fffffff) % avatarColors.size]
     Box(
-        Modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.6f)))),
+        Modifier.size(size).background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.6f))), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (initials.isNotEmpty()) Text(initials, style = Carro.type.title.copy(fontSize = (size.value * 0.38f).sp), color = Color.White)
@@ -609,7 +608,7 @@ private fun RoundButton(
     onClick: () -> Unit,
 ) {
     Box(
-        Modifier.size(size).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(CircleShape).background(brush)
+        Modifier.size(size).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.background(brush, CircleShape)
             .pressable(sound = SoundFx.Kind.OPEN, pressedScale = 0.9f, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, label, tint = iconTint, modifier = Modifier.size(size * 0.42f)) }
@@ -641,7 +640,7 @@ internal fun InCall(call: CallUi, count: Int, audio: AudioUi, actions: PhoneActi
         // Verkleinen tot een balk bovenin (bijv. om de navigatie te zien tijdens het bellen)
         if (onMinimize != null && call.state != CallUi.State.RINGING) {
             Box(
-                Modifier.align(Alignment.TopStart).padding(24.dp).clip(RoundedCornerShape(100.dp)).background(CarroColors.Text.copy(alpha = 0.13f))
+                Modifier.align(Alignment.TopStart).padding(24.dp).background(CarroColors.Text.copy(alpha = 0.13f), RoundedCornerShape(100.dp))
                     .pressable(sound = SoundFx.Kind.BACK, onClick = onMinimize).padding(horizontal = 20.dp, vertical = 12.dp),
             ) { Text("Verkleinen", style = Carro.type.label, color = CarroColors.Text) }
         }
@@ -737,7 +736,7 @@ private fun Labeled(label: String, content: @Composable () -> Unit) {
 private fun Toggle(icon: ImageVector, label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(110.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }) {
         Box(
-            Modifier.size(84.dp).clip(CircleShape).background(if (on) CarroColors.Text else CarroColors.Text.copy(alpha = 0.1f))
+            Modifier.size(84.dp).background(if (on) CarroColors.Text else CarroColors.Text.copy(alpha = 0.1f), CircleShape)
                 .pressable(sound = SoundFx.Kind.TOGGLE, enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) { Icon(icon, label, tint = if (on) CarroColors.Black else CarroColors.Text, modifier = Modifier.size(32.dp)) }

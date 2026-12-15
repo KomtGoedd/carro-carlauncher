@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import nl.carroautomotive.launcher.sound.SoundFx
@@ -34,7 +33,7 @@ fun LogoGuide(fileName: String, onOpenCarSettings: () -> Unit, onClose: () -> Un
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            Modifier.fillMaxWidth(0.75f).clip(RoundedCornerShape(32.dp)).background(CarroColors.Surface)
+            Modifier.fillMaxWidth(0.75f).background(CarroColors.Surface, RoundedCornerShape(32.dp))
                 .pressable(pressedScale = 1f, sound = SoundFx.Kind.TAP) { }.padding(32.dp),
         ) {
             Text("OPSTARTLOGO", style = Carro.type.caption, color = CarroColors.RedOnDark)
@@ -49,12 +48,12 @@ fun LogoGuide(fileName: String, onOpenCarSettings: () -> Unit, onClose: () -> Un
             Spacer(Modifier.height(24.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.redGradient)
+                    Modifier.background(CarroColors.redGradient, RoundedCornerShape(100.dp))
                         .pressable(sound = SoundFx.Kind.OPEN, onClick = onOpenCarSettings).padding(horizontal = 24.dp, vertical = 14.dp),
                 ) { Text("Auto-instellingen openen", style = Carro.type.label, color = Color.White) }
                 Spacer(Modifier.weight(1f))
                 Box(
-                    Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.SurfaceHigher)
+                    Modifier.background(CarroColors.SurfaceHigher, RoundedCornerShape(100.dp))
                         .pressable(sound = SoundFx.Kind.BACK, onClick = onClose).padding(horizontal = 24.dp, vertical = 14.dp),
                 ) { Text("Sluiten", style = Carro.type.label, color = CarroColors.Text) }
             }
@@ -65,7 +64,7 @@ fun LogoGuide(fileName: String, onOpenCarSettings: () -> Unit, onClose: () -> Un
 @Composable
 private fun Step(n: Int, text: String) {
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(CarroColors.SurfaceHigher), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(30.dp).background(CarroColors.SurfaceHigher, CircleShape), contentAlignment = Alignment.Center) {
             Text("$n", style = Carro.type.label, color = CarroColors.Text)
         }
         Spacer(Modifier.width(14.dp))

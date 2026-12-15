@@ -74,9 +74,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -107,6 +105,7 @@ import nl.carroautomotive.launcher.ui.components.ambientFloat
 import nl.carroautomotive.launcher.ui.components.ambientMotion
 import nl.carroautomotive.launcher.ui.components.tickingClock
 import nl.carroautomotive.launcher.ui.components.CarroCard
+import nl.carroautomotive.launcher.ui.components.RoundedImage
 import nl.carroautomotive.launcher.ui.components.EnterBox
 import nl.carroautomotive.launcher.ui.components.pressable
 import nl.carroautomotive.launcher.ui.components.longPress
@@ -215,8 +214,7 @@ private fun SideRail(active: RailTab, actions: HomeActions) {
                             cornerRadius = androidx.compose.ui.geometry.CornerRadius(22.dp.toPx()),
                         )
                     }
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Brush.verticalGradient(listOf(CarroColors.RedLight, CarroColors.Red, CarroColors.RedDark))),
+                    .background(Brush.verticalGradient(listOf(CarroColors.RedLight, CarroColors.Red, CarroColors.RedDark)), RoundedCornerShape(20.dp)),
             )
             Column {
                 items.forEach { (tab, icon, label) ->
@@ -254,8 +252,7 @@ private fun SideRail(active: RailTab, actions: HomeActions) {
         Box(
             Modifier
                 .size(56.dp)
-                .clip(CircleShape)
-                .background(if (active == RailTab.SETTINGS) CarroColors.Red else CarroColors.SurfaceHigh)
+                .background(if (active == RailTab.SETTINGS) CarroColors.Red else CarroColors.SurfaceHigh, CircleShape)
                 .pressable(sound = SoundFx.Kind.OPEN) { actions.openSettings() },
             contentAlignment = Alignment.Center,
         ) {
@@ -272,7 +269,7 @@ private fun StatusStrip(state: HomeUiState) {
     Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(state.clock.greeting, style = Carro.type.title, color = CarroColors.Text)
         Spacer(Modifier.width(12.dp))
-        Box(Modifier.size(5.dp).clip(CircleShape).background(CarroColors.Red))
+        Box(Modifier.size(5.dp).background(CarroColors.Red, CircleShape))
         Spacer(Modifier.width(12.dp))
         Text(state.clock.date, style = Carro.type.label, color = CarroColors.TextDim)
         Spacer(Modifier.weight(1f))
@@ -413,14 +410,16 @@ private fun NavigationCard(state: HomeUiState, actions: HomeActions, onEdit: () 
             sound = SoundFx.Kind.OPEN, pressedScale = 0.97f,
             onLongClick = onEdit,
         ) { actions.openNavigation() },
+        backdrop = {
+            MapArt(Modifier.fillMaxSize())
+            // donker verloop onderin zodat tekst leesbaar blijft
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Transparent, 1f to Color(0xF20A0A0A)),
+                ),
+            )
+        },
     ) {
-        MapArt(Modifier.fillMaxSize())
-        // donker verloop onderin zodat tekst leesbaar blijft
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Transparent, 1f to Color(0xF20A0A0A)),
-            ),
-        )
         Column(Modifier.fillMaxSize().padding(28.dp)) {
             Text("NAVIGATIE", style = Carro.type.caption, color = CarroColors.RedOnDark)
             Spacer(Modifier.weight(1f))
@@ -429,8 +428,7 @@ private fun NavigationCard(state: HomeUiState, actions: HomeActions, onEdit: () 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(CarroShapes.pill))
-                        .background(CarroColors.redGradient)
+                        .background(CarroColors.redGradient, RoundedCornerShape(CarroShapes.pill))
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -457,16 +455,23 @@ private fun ActiveNavigation(nav: nl.carroautomotive.launcher.nav.NavUi, state: 
             sound = SoundFx.Kind.OPEN, pressedScale = 0.98f,
             onLongClick = onEdit,
         ) { actions.openNavigation() },
+        backdrop = {
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    DriveMap(nav.info.maneuver, Modifier.fillMaxSize())
+                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.7f to Color.Transparent, 1f to Color(0xFF111111))))
+                }
+                Spacer(Modifier.weight(1.05f))
+            }
+        },
     ) {
         Row(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
-                DriveMap(nav.info.maneuver, Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.7f to Color.Transparent, 1f to Color(0xFF111111))))
                 Text("NAVIGATIE", style = Carro.type.caption, color = CarroColors.RedOnDark, modifier = Modifier.padding(22.dp))
             }
             Column(Modifier.weight(1.05f).fillMaxHeight().padding(top = 22.dp, end = 22.dp, bottom = 22.dp, start = 8.dp)) {
                 Box(
-                    Modifier.size(76.dp).clip(RoundedCornerShape(22.dp)).background(CarroColors.redGradient),
+                    Modifier.size(76.dp).background(CarroColors.redGradient, RoundedCornerShape(22.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     val icon = nav.icon
@@ -604,22 +609,27 @@ private fun MapArt(modifier: Modifier) {
 @Composable
 private fun MediaCard(state: HomeUiState, actions: HomeActions, onEdit: () -> Unit = {}) {
     val np = state.nowPlaying
-    CarroCard(Modifier.fillMaxSize().longPress(onEdit)) {
-        // achtergrond: vervaagde hoes (Android 12+) of Carro-verloop
-        if (np?.art != null) {
-            Image(
-                np.art, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().then(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) Modifier.blur(40.dp) else Modifier).alpha(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) 0.45f else 0.22f),
-            )
-            // sluier in de themakleur, zodat de (thema-)tekst erop leesbaar blijft in licht én donker
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(CarroColors.Black.copy(alpha = 0.4f), CarroColors.Black.copy(alpha = 0.93f)))))
-        } else {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.radialGradient(listOf(CarroColors.accent(0.2f), Color.Transparent), center = Offset(560f, 0f), radius = 700f),
-                ),
-            )
-        }
+    CarroCard(
+        Modifier.fillMaxSize().longPress(onEdit),
+        backdrop = {
+            // achtergrond: vervaagde hoes (Android 12+) of Carro-verloop
+            if (np?.art != null) {
+                Image(
+                    np.art, contentDescription = null, contentScale = ContentScale.Crop,
+                    alpha = if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) 0.45f else 0.22f,
+                    modifier = Modifier.fillMaxSize().then(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) Modifier.blur(40.dp) else Modifier),
+                )
+                // sluier in de themakleur, zodat de (thema-)tekst erop leesbaar blijft in licht én donker
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(CarroColors.Black.copy(alpha = 0.4f), CarroColors.Black.copy(alpha = 0.93f)))))
+            } else {
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.radialGradient(listOf(CarroColors.accent(0.2f), Color.Transparent), center = Offset(560f, 0f), radius = 700f),
+                    ),
+                )
+            }
+        },
+    ) {
         Column(Modifier.fillMaxSize().padding(28.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("NU SPEELT", style = Carro.type.caption, color = CarroColors.RedOnDark)
@@ -644,13 +654,12 @@ private fun MediaCard(state: HomeUiState, actions: HomeActions, onEdit: () -> Un
                 Box(
                     Modifier
                         .size(art)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(CarroColors.SurfaceHigher)
+                        .background(CarroColors.SurfaceHigher, RoundedCornerShape(18.dp))
                         .pressable(sound = SoundFx.Kind.OPEN, onLongClick = onEdit) { actions.openMusic() },
                     contentAlignment = Alignment.Center,
                 ) {
                     if (np?.art != null) {
-                        Image(np.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        RoundedImage(np.art, RoundedCornerShape(18.dp), Modifier.fillMaxSize())
                     } else {
                         Icon(Icons.Rounded.MusicNote, null, tint = CarroColors.TextMuted, modifier = Modifier.size(44.dp))
                     }
@@ -709,8 +718,8 @@ private fun ProgressLine(np: NowPlaying?) {
     val fraction = if (np != null && np.durationMs > 0) np.livePosition(now).toFloat() / np.durationMs else 0f
     // Vloeiend glijden alleen waar doorlopende animaties mogen; anders per tik verspringen (geen frame-lus).
     val animated by animateFloatAsState(fraction.coerceIn(0f, 1f), if (ambientMotion) tween(500, easing = LinearEasing) else snap(), label = "progress")
-    Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x22FFFFFF))) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(animated).clip(RoundedCornerShape(2.dp)).background(CarroColors.redGradient))
+    Box(Modifier.fillMaxWidth().height(4.dp).background(Color(0x22FFFFFF), RoundedCornerShape(2.dp))) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(animated).background(CarroColors.redGradient, RoundedCornerShape(2.dp)))
     }
 }
 
@@ -719,7 +728,7 @@ private fun Equalizer() {
     Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom, modifier = Modifier.height(16.dp)) {
         listOf(520, 380, 640, 450).forEachIndexed { i, d ->
             val h by ambientFloat(still = listOf(0.55f, 0.9f, 0.4f, 0.75f)[i], from = 0.25f, to = 1f, infiniteRepeatable(tween(d, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "eq$i")
-            Box(Modifier.width(3.dp).fillMaxHeight(h).clip(RoundedCornerShape(2.dp)).background(CarroColors.Red))
+            Box(Modifier.width(3.dp).fillMaxHeight(h).background(CarroColors.Red, RoundedCornerShape(2.dp)))
         }
     }
 }
@@ -730,8 +739,7 @@ private fun RoundButton(icon: ImageVector, label: String, size: androidx.compose
         Modifier
             .size(size)
             .then(if (primary) Modifier.drawBehind { drawCircle(CarroColors.RedGlow, radius = this.size.minDimension * 0.62f) } else Modifier)
-            .clip(CircleShape)
-            .background(if (primary) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)))
+            .background(if (primary) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)), CircleShape)
             .pressable(pressedScale = 0.88f, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -773,8 +781,7 @@ private fun Dock(state: HomeUiState, actions: HomeActions) {
             Modifier
                 .width(112.dp)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(CarroShapes.tile))
-                .background(CarroColors.redGradient)
+                .background(CarroColors.redGradient, RoundedCornerShape(CarroShapes.tile))
                 .pressable(sound = SoundFx.Kind.OPEN) { actions.openApps() },
             contentAlignment = Alignment.Center,
         ) {
@@ -804,12 +811,12 @@ private fun CarPlayTile(ui: CarPlayUi, actions: HomeActions, modifier: Modifier)
     val shape = RoundedCornerShape(CarroShapes.tile)
     Box(
         modifier
-            .clip(shape)
-            .background(Brush.linearGradient(listOf(Color(0xFF1E1E1E), Color(0xFF121212))))
+            .background(Brush.linearGradient(listOf(Color(0xFF1E1E1E), Color(0xFF121212))), shape)
             .drawBehind {
-                drawCircle(
+                // gloed binnen de afgeronde tegel (zonder clip)
+                drawRoundRect(
                     Brush.radialGradient(listOf(CarroColors.Red.copy(alpha = 0.10f + 0.28f * glow), Color.Transparent), center = Offset(0f, size.height), radius = size.width * 0.8f),
-                    radius = size.width * 0.8f, center = Offset(0f, size.height),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(CarroShapes.tile.toPx()),
                 )
             }
             .border(1.dp, if (connected) CarroColors.Red.copy(alpha = 0.55f) else CarroColors.BorderSoft, shape)
@@ -821,8 +828,8 @@ private fun CarPlayTile(ui: CarPlayUi, actions: HomeActions, modifier: Modifier)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (connected) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(14.dp)) {
-                            Box(Modifier.size(8.dp + 6.dp * pulse).clip(CircleShape).background(CarroColors.Red.copy(alpha = (1f - pulse) * 0.5f)))
-                            Box(Modifier.size(8.dp).clip(CircleShape).background(CarroColors.Red))
+                            Box(Modifier.size(8.dp + 6.dp * pulse).background(CarroColors.Red.copy(alpha = (1f - pulse) * 0.5f), CircleShape))
+                            Box(Modifier.size(8.dp).background(CarroColors.Red, CircleShape))
                         }
                         Spacer(Modifier.width(8.dp))
                     }
@@ -852,8 +859,7 @@ private fun CarPlayTile(ui: CarPlayUi, actions: HomeActions, modifier: Modifier)
             }
             // Pauzeren / hervatten
             Box(
-                Modifier.size(46.dp).clip(CircleShape)
-                    .background(CarroColors.SurfaceHigher)
+                Modifier.size(46.dp).background(CarroColors.SurfaceHigher, CircleShape)
                     .border(1.5.dp, if (ui.paused) CarroColors.Red else Color.Transparent, CircleShape)
                     .pressable(sound = SoundFx.Kind.TOGGLE) { actions.togglePhoneLink() },
                 contentAlignment = Alignment.Center,
@@ -871,8 +877,7 @@ private fun CarPlayTile(ui: CarPlayUi, actions: HomeActions, modifier: Modifier)
 @Composable
 private fun LinkBadge(label: String, active: Boolean) {
     Box(
-        Modifier.clip(RoundedCornerShape(8.dp))
-            .background(if (active) CarroColors.Red else Color(0x1FFFFFFF))
+        Modifier.background(if (active) CarroColors.Red else Color(0x1FFFFFFF), RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) { Text(label, style = Carro.type.label.copy(fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Color.White, maxLines = 1) }
 }

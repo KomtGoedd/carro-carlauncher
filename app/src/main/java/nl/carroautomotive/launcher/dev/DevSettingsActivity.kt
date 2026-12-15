@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import nl.carroautomotive.launcher.ui.components.pressable
@@ -157,7 +156,7 @@ class DevSettingsActivity : ComponentActivity() {
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                 listOf("‹ Vorige" to { if (p > 0) page = p - 1 }, "Volgende ›" to { if (p < pages.size - 1) page = p + 1 }, "Sluiten" to onClose).forEach { (label, action) ->
                     Box(
-                        Modifier.padding(start = 10.dp).clip(RoundedCornerShape(100.dp)).background(CarroColors.SurfaceHigher)
+                        Modifier.padding(start = 10.dp).background(CarroColors.SurfaceHigher, RoundedCornerShape(100.dp))
                             .pressable(sound = nl.carroautomotive.launcher.sound.SoundFx.Kind.TAP) { action() }.padding(horizontal = 22.dp, vertical = 10.dp),
                     ) { Text(label, style = Carro.type.label, color = CarroColors.Text) }
                 }
@@ -184,7 +183,7 @@ class DevSettingsActivity : ComponentActivity() {
             exit = fadeOut() + slideOutVertically { it },
             modifier = modifier.padding(bottom = 28.dp),
         ) {
-            Box(Modifier.widthIn(max = 760.dp).clip(RoundedCornerShape(20.dp)).background(CarroColors.SurfaceHigher).padding(horizontal = 26.dp, vertical = 16.dp)) {
+            Box(Modifier.widthIn(max = 760.dp).background(CarroColors.SurfaceHigher, RoundedCornerShape(20.dp)).padding(horizontal = 26.dp, vertical = 16.dp)) {
                 Text(message?.first.orEmpty(), style = Carro.type.label, color = CarroColors.Text)
             }
         }

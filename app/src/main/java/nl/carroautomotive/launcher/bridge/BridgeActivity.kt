@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,7 +63,7 @@ class BridgeActivity : ComponentActivity() {
                 }
                 Spacer(Modifier.height(32.dp))
                 Box(
-                    Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.redGradient)
+                    Modifier.background(CarroColors.redGradient, RoundedCornerShape(100.dp))
                         .pressable { toggle(running, pin) { running = it } }.padding(horizontal = 40.dp, vertical = 18.dp),
                 ) { Text(if (running) "Server stoppen" else "Server starten", style = Carro.type.label, color = Color.White) }
             }

@@ -34,7 +34,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -108,7 +107,7 @@ fun PinPad(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Box(Modifier.size(72.dp).clip(CircleShape).background(CarroColors.redGradient), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(72.dp).background(CarroColors.redGradient, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Lock, null, tint = Color.White, modifier = Modifier.size(36.dp))
             }
             Spacer(Modifier.height(24.dp))
@@ -125,7 +124,7 @@ fun PinPad(
                     val filled = i < entered.length
                     val c by animateColorAsState(if (filled) CarroColors.Red else CarroColors.SurfaceHigher, label = "dot")
                     val s by animateFloatAsState(if (filled) 1f else 0.7f, spring(dampingRatio = 0.5f, stiffness = 600f), label = "dotScale")
-                    Box(Modifier.size(22.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(CircleShape).background(c))
+                    Box(Modifier.size(22.dp).graphicsLayer { scaleX = s; scaleY = s }.background(c, CircleShape))
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -165,12 +164,12 @@ private fun Key(key: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .size(width = 112.dp, height = 84.dp)
-            .clip(CircleShape)
             .background(
                 when {
                     primary && enabled -> CarroColors.redGradient
                     else -> Brush.linearGradient(listOf(CarroColors.SurfaceHigh, CarroColors.SurfaceHigh))
                 },
+                CircleShape,
             )
             .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
             .pressable(sound = if (primary) SoundFx.Kind.OPEN else SoundFx.Kind.TAP, pressedScale = 0.9f, enabled = enabled, onClick = onClick),

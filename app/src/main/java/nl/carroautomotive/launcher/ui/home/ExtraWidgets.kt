@@ -35,7 +35,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -101,7 +100,7 @@ internal fun FavoritesCard(state: HomeUiState, actions: HomeActions, onEdit: () 
                 Text("Markeer contacten met een ster op je telefoon; ze verschijnen hier om direct te bellen.", style = Carro.type.label, color = CarroColors.TextDim)
                 Spacer(Modifier.weight(1f))
                 Row(
-                    Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.redGradient).pressable(sound = SoundFx.Kind.OPEN) { actions.openPhone() }
+                    Modifier.background(CarroColors.redGradient, RoundedCornerShape(100.dp)).pressable(sound = SoundFx.Kind.OPEN) { actions.openPhone() }
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -114,11 +113,11 @@ internal fun FavoritesCard(state: HomeUiState, actions: HomeActions, onEdit: () 
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.favorites.take(4).forEach { c ->
                     Row(
-                        Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(16.dp)).background(CarroColors.SurfaceHigh)
+                        Modifier.fillMaxWidth().weight(1f).background(CarroColors.SurfaceHigh, RoundedCornerShape(16.dp))
                             .pressable(pressedScale = 0.97f, sound = SoundFx.Kind.OPEN) { actions.callNumber(c.number) }.padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.size(34.dp).clip(CircleShape).background(CarroColors.accent(0.25f)), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(34.dp).background(CarroColors.accent(0.25f), CircleShape), contentAlignment = Alignment.Center) {
                             Text(c.name.take(1).uppercase(), style = Carro.type.label, color = Color.White)
                         }
                         Spacer(Modifier.width(10.dp))
@@ -151,7 +150,7 @@ internal fun QuickCard(state: HomeUiState, actions: HomeActions, onEdit: () -> U
 
 @Composable
 private fun Stepper(icon: ImageVector, label: String, level: Float, modifier: Modifier, onDown: () -> Unit, onUp: () -> Unit) {
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(CarroColors.SurfaceHigh), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().background(CarroColors.SurfaceHigh, RoundedCornerShape(16.dp)), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.fillMaxHeight().width(52.dp).pressable(sound = SoundFx.Kind.TAP, onClick = onDown), contentAlignment = Alignment.Center) {
             Icon(if (icon == Icons.Rounded.BrightnessHigh) Icons.Rounded.BrightnessLow else Icons.Rounded.Remove, "$label lager", tint = CarroColors.Text)
         }
@@ -162,8 +161,8 @@ private fun Stepper(icon: ImageVector, label: String, level: Float, modifier: Mo
                 Text(label, style = Carro.type.label.copy(fontSize = 12.sp), color = CarroColors.TextDim, maxLines = 1)
             }
             Spacer(Modifier.height(6.dp))
-            Box(Modifier.fillMaxWidth(0.85f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x22FFFFFF))) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(level.coerceIn(0f, 1f)).clip(RoundedCornerShape(3.dp)).background(CarroColors.redGradient))
+            Box(Modifier.fillMaxWidth(0.85f).height(5.dp).background(Color(0x22FFFFFF), RoundedCornerShape(3.dp))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(level.coerceIn(0f, 1f)).background(CarroColors.redGradient, RoundedCornerShape(3.dp)))
             }
         }
         Box(Modifier.fillMaxHeight().width(52.dp).pressable(sound = SoundFx.Kind.TAP, onClick = onUp), contentAlignment = Alignment.Center) {
@@ -175,8 +174,7 @@ private fun Stepper(icon: ImageVector, label: String, level: Float, modifier: Mo
 @Composable
 private fun QuickToggle(icon: ImageVector, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp))
-            .background(if (on) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigh, CarroColors.SurfaceHigh)))
+        modifier.fillMaxHeight().background(if (on) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigh, CarroColors.SurfaceHigh)), RoundedCornerShape(16.dp))
             .pressable(sound = SoundFx.Kind.TOGGLE, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {

@@ -35,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -129,8 +128,7 @@ fun SetupScreen(system: SystemState, actions: SettingsActions, onFinish: () -> U
             }
             Box(
                 Modifier
-                    .clip(RoundedCornerShape(100.dp))
-                    .background(CarroColors.redGradient)
+                    .background(CarroColors.redGradient, RoundedCornerShape(100.dp))
                     .pressable(sound = SoundFx.Kind.OPEN) { onFinish() }
                     .padding(horizontal = 34.dp, vertical = 16.dp),
             ) { Text(progress.finishLabel, style = Carro.type.label, color = Color.White) }
@@ -141,12 +139,12 @@ fun SetupScreen(system: SystemState, actions: SettingsActions, onFinish: () -> U
 @Composable
 private fun Step(n: Int, title: String, text: String, done: Boolean, cta: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CarroColors.Surface).padding(20.dp),
+        Modifier.fillMaxWidth().background(CarroColors.Surface, RoundedCornerShape(24.dp)).padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AnimatedContent(done, transitionSpec = { scaleIn(tween(300)) + fadeIn() togetherWith fadeOut() }, label = "step$n") { ok ->
             Box(
-                Modifier.size(40.dp).clip(CircleShape).background(if (ok) CarroColors.Red else CarroColors.SurfaceHigher),
+                Modifier.size(40.dp).background(if (ok) CarroColors.Red else CarroColors.SurfaceHigher, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 if (ok) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(22.dp))
@@ -162,7 +160,7 @@ private fun Step(n: Int, title: String, text: String, done: Boolean, cta: String
         Spacer(Modifier.width(16.dp))
         if (!done) {
             Box(
-                Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.SurfaceHigher)
+                Modifier.background(CarroColors.SurfaceHigher, RoundedCornerShape(100.dp))
                     .pressable(sound = SoundFx.Kind.OPEN, onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),
             ) { Text(cta, style = Carro.type.label, color = CarroColors.Text) }
         }

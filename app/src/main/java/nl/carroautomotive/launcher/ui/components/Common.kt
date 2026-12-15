@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,21 +27,26 @@ import nl.carroautomotive.launcher.apps.AppEntry
 import nl.carroautomotive.launcher.ui.theme.CarroColors
 import nl.carroautomotive.launcher.ui.theme.CarroShapes
 
-/** Basiskaart: zacht verloop, subtiele rand, grote afronding. */
+/**
+ * Basiskaart: zacht verloop, subtiele rand, grote afronding. Wat tot aan de rand tekent (kaart,
+ * hoes) hoort in [backdrop]: dat krijgt afgeronde hoeken zonder clip (zie Rounded.kt).
+ */
 @Composable
 fun CarroCard(
     modifier: Modifier = Modifier,
     radius: Dp = CarroShapes.card,
+    backdrop: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(radius)
     Box(
         modifier
-            .clip(shape)
-            .background(CarroColors.cardGradient)
+            .background(CarroColors.cardGradient, shape)
             .border(1.dp, CarroColors.BorderSoft, shape),
-        content = content,
-    )
+    ) {
+        if (backdrop != null) Box(Modifier.matchParentSize().roundedLayer(shape), content = backdrop)
+        content()
+    }
 }
 
 /** App-icoon, of een strak lijn-icoon als er (nog) geen app gekozen is. */
@@ -55,8 +59,7 @@ fun AppGlyph(app: AppEntry?, fallback: ImageVector, size: Dp, tint: Color = Carr
         Box(
             Modifier
                 .size(size)
-                .clip(RoundedCornerShape(size * 0.28f))
-                .background(CarroColors.SurfaceHigher),
+                .background(CarroColors.SurfaceHigher, RoundedCornerShape(size * 0.28f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(fallback, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.52f))

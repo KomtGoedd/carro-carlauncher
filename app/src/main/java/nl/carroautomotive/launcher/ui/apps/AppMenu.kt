@@ -23,7 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -57,8 +56,7 @@ fun AppMenu(
             Modifier
                 .graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = ((pop.value - 0.9f) * 10f).coerceIn(0f, 1f) }
                 .width(560.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(CarroColors.SurfaceHigh)
+                .background(CarroColors.SurfaceHigh, RoundedCornerShape(28.dp))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
                 .padding(28.dp),
         ) {
@@ -90,8 +88,7 @@ fun AppMenu(
 private fun Chip(text: String, modifier: Modifier, accent: Boolean = true, onClick: () -> Unit) {
     Box(
         modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (accent) CarroColors.SurfaceHigher else Color.Transparent)
+            .background(if (accent) CarroColors.SurfaceHigher else Color.Transparent, RoundedCornerShape(16.dp))
             .pressable(onClick = onClick)
             .padding(vertical = 14.dp, horizontal = 6.dp),
         contentAlignment = Alignment.Center,

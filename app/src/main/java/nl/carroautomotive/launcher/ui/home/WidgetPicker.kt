@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -43,7 +42,7 @@ fun WidgetPicker(
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            Modifier.fillMaxWidth(0.88f).clip(RoundedCornerShape(32.dp)).background(CarroColors.Surface)
+            Modifier.fillMaxWidth(0.88f).background(CarroColors.Surface, RoundedCornerShape(32.dp))
                 .pressable(pressedScale = 1f, sound = SoundFx.Kind.TAP) { }.padding(28.dp),
         ) {
             Text("PLEK ${slot + 1}", style = Carro.type.caption, color = CarroColors.RedOnDark)
@@ -54,14 +53,13 @@ fun WidgetPicker(
                     row.forEach { w ->
                         val sel = w == current
                         Row(
-                            Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(CarroColors.SurfaceHigh)
+                            Modifier.weight(1f).background(CarroColors.SurfaceHigh, RoundedCornerShape(20.dp))
                                 .then(if (sel) Modifier.border(2.dp, CarroColors.Red, RoundedCornerShape(20.dp)) else Modifier)
                                 .pressable(sound = SoundFx.Kind.OPEN) { onPick(w) }.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
-                                Modifier.size(48.dp).clip(CircleShape)
-                                    .background(if (sel) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher))),
+                                Modifier.size(48.dp).background(if (sel) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)), CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) { Icon(w.icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
                             Spacer(Modifier.width(12.dp))
@@ -77,13 +75,13 @@ fun WidgetPicker(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onChooseApp != null && (current == HomeWidget.NAVIGATION || current == HomeWidget.MEDIA)) {
                     Box(
-                        Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.SurfaceHigher)
+                        Modifier.background(CarroColors.SurfaceHigher, RoundedCornerShape(100.dp))
                             .pressable(sound = SoundFx.Kind.OPEN) { onChooseApp(current) }.padding(horizontal = 20.dp, vertical = 12.dp),
                     ) { Text(if (current == HomeWidget.NAVIGATION) "Andere navigatie-app kiezen" else "Andere muziek-app kiezen", style = Carro.type.label, color = CarroColors.Text) }
                 }
                 Spacer(Modifier.weight(1f))
                 Box(
-                    Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.redGradient)
+                    Modifier.background(CarroColors.redGradient, RoundedCornerShape(100.dp))
                         .pressable(sound = SoundFx.Kind.BACK) { onClose() }.padding(horizontal = 26.dp, vertical = 12.dp),
                 ) { Text("Klaar", style = Carro.type.label, color = Color.White) }
             }

@@ -47,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -96,7 +95,7 @@ fun BluetoothScreen(state: BtState, actions: BtActions) {
         Column(Modifier.width(340.dp).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(56.dp).clip(CircleShape).background(CarroColors.SurfaceHigh).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
+                    Modifier.size(56.dp).background(CarroColors.SurfaceHigh, CircleShape).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Terug", tint = CarroColors.Text) }
                 Spacer(Modifier.width(16.dp))
@@ -106,7 +105,7 @@ fun BluetoothScreen(state: BtState, actions: BtActions) {
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CarroColors.Surface)) {
+            Column(Modifier.fillMaxWidth().background(CarroColors.Surface, RoundedCornerShape(24.dp))) {
                 Row(
                     Modifier.fillMaxWidth().pressable(pressedScale = 0.98f, sound = SoundFx.Kind.TOGGLE) { actions.setEnabled(!state.enabled) }.padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -179,13 +178,13 @@ private fun icon(k: BtDev.Kind): ImageVector = when (k) {
 private fun PairedRow(d: BtDev, connecting: Boolean, actions: BtActions) {
     var confirm by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarroColors.SurfaceHigh)
+        Modifier.fillMaxWidth().background(CarroColors.SurfaceHigh, RoundedCornerShape(20.dp))
             .then(if (d.connected) Modifier.border(1.dp, CarroColors.accent(0.5f), RoundedCornerShape(20.dp)) else Modifier)
             .animateContentSize().padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(46.dp).clip(CircleShape).background(if (d.connected) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher))),
+                Modifier.size(46.dp).background(if (d.connected) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)), CircleShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon(d.kind), null, tint = Color.White, modifier = Modifier.size(24.dp)) }
             Spacer(Modifier.width(14.dp))
@@ -202,7 +201,7 @@ private fun PairedRow(d: BtDev, connecting: Boolean, actions: BtActions) {
             }
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.size(44.dp).clip(CircleShape).pressable(sound = SoundFx.Kind.TAP) { confirm = !confirm },
+                Modifier.size(44.dp).pressable(sound = SoundFx.Kind.TAP) { confirm = !confirm },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.DeleteOutline, "Verwijderen", tint = CarroColors.TextDim) }
         }
@@ -220,7 +219,7 @@ private fun PairedRow(d: BtDev, connecting: Boolean, actions: BtActions) {
 @Composable
 private fun FoundRow(d: BtDev, onPair: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarroColors.Surface)
+        Modifier.fillMaxWidth().background(CarroColors.Surface, RoundedCornerShape(20.dp))
             .pressable(pressedScale = 0.98f, sound = SoundFx.Kind.OPEN, onClick = onPair).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -236,8 +235,7 @@ private fun FoundRow(d: BtDev, onPair: () -> Unit) {
 @Composable
 private fun Pill(label: String, primary: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.clip(RoundedCornerShape(100.dp))
-            .background(if (primary) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)))
+        Modifier.background(if (primary) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.SurfaceHigher, CarroColors.SurfaceHigher)), RoundedCornerShape(100.dp))
             .pressable(sound = SoundFx.Kind.OPEN, onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp),
     ) { Text(label, style = Carro.type.label, color = if (primary) Color.White else CarroColors.Text) }
 }
@@ -246,7 +244,7 @@ private fun Pill(label: String, primary: Boolean, onClick: () -> Unit) {
 private fun ScanButton(scanning: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val angle = if (scanning) nl.carroautomotive.launcher.ui.components.ambientFloat(still = 0f, from = 0f, to = 360f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "scan").value else 0f
     Row(
-        Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.redGradient)
+        Modifier.background(CarroColors.redGradient, RoundedCornerShape(100.dp))
             .pressable(sound = SoundFx.Kind.OPEN, enabled = enabled, onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -44,7 +44,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -319,8 +318,7 @@ class MainActivity : ComponentActivity() {
             Box(
                 Modifier
                     .widthIn(max = 760.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(if (message?.error == true) CarroColors.RedDark else CarroColors.SurfaceHigher)
+                    .background(if (message?.error == true) CarroColors.RedDark else CarroColors.SurfaceHigher, RoundedCornerShape(20.dp))
                     .padding(horizontal = 26.dp, vertical = 16.dp),
             ) { Text(message?.text.orEmpty(), style = Carro.type.label, color = CarroColors.Text) }
         }

@@ -53,7 +53,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -142,7 +141,7 @@ fun DevScreen(
         Column(Modifier.width(280.dp).fillMaxHeight().background(CarroColors.Surface).padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(52.dp).clip(CircleShape).background(CarroColors.SurfaceHigher).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
+                    Modifier.size(52.dp).background(CarroColors.SurfaceHigher, CircleShape).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.ArrowBack, "Sluiten", tint = CarroColors.Text) }
                 Spacer(Modifier.width(14.dp))
@@ -155,7 +154,7 @@ fun DevScreen(
             val idx = DevSection.entries.indexOf(section)
             val y by animateDpAsState(60.dp * idx, spring(dampingRatio = 0.75f, stiffness = 420f), label = "devnav")
             Box {
-                Box(Modifier.offset(y = y).fillMaxWidth().height(52.dp).clip(RoundedCornerShape(16.dp)).background(CarroColors.redGradient))
+                Box(Modifier.offset(y = y).fillMaxWidth().height(52.dp).background(CarroColors.redGradient, RoundedCornerShape(16.dp)))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     DevSection.entries.forEach { s ->
                         Row(
@@ -237,7 +236,7 @@ private fun CheckRow(r: CheckResult, busy: Boolean, onFix: () -> Unit) {
         Check.Status.SKIPPED -> Icons.Rounded.RemoveCircleOutline to CarroColors.TextMuted
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarroColors.Surface).animateContentSize().padding(horizontal = 20.dp, vertical = 16.dp),
+        Modifier.fillMaxWidth().background(CarroColors.Surface, RoundedCornerShape(20.dp)).animateContentSize().padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AnimatedContent(icon, label = "status") { i -> Icon(i, null, tint = tint, modifier = Modifier.size(28.dp)) }
@@ -345,7 +344,7 @@ private fun ColumnScope.AppsSection(apps: List<DevViewModel.AppItem>, hasRoot: B
     androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(apps, key = { it.pkg }) { a ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(CarroColors.SurfaceHigh).padding(horizontal = 18.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().background(CarroColors.SurfaceHigh, RoundedCornerShape(16.dp)).padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
@@ -376,12 +375,12 @@ private fun ColumnScope.TerminalSection(output: String, actions: DevActions) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Terminal", style = Carro.type.headline, color = CarroColors.Text)
         Spacer(Modifier.weight(1f))
-        Box(Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.SurfaceHigher).pressable(sound = SoundFx.Kind.BACK) { actions.clearTerminal() }.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Box(Modifier.background(CarroColors.SurfaceHigher, RoundedCornerShape(100.dp)).pressable(sound = SoundFx.Kind.BACK) { actions.clearTerminal() }.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text("Wissen", style = Carro.type.label, color = CarroColors.Text)
         }
     }
     Spacer(Modifier.height(12.dp))
-    Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(androidx.compose.ui.graphics.Color(0xFF0C0C0C)).padding(14.dp)) {
+    Box(Modifier.weight(1f).fillMaxWidth().background(androidx.compose.ui.graphics.Color(0xFF0C0C0C), RoundedCornerShape(14.dp)).padding(14.dp)) {
         Text(output, style = androidx.compose.ui.text.TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 13.sp), color = androidx.compose.ui.graphics.Color(0xFFD6D6D6), modifier = Modifier.verticalScroll(scroll))
     }
     Spacer(Modifier.height(12.dp))
@@ -390,11 +389,11 @@ private fun ColumnScope.TerminalSection(output: String, actions: DevActions) {
             value = cmd, onValueChange = { cmd = it }, singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 15.sp, color = CarroColors.Text),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(CarroColors.Red),
-            modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(CarroColors.SurfaceHigh).padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.weight(1f).background(CarroColors.SurfaceHigh, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
             decorationBox = { inner -> if (cmd.isEmpty()) Text("bijv. getprop ro.product.model", style = Carro.type.body, color = CarroColors.TextMuted); inner() },
         )
         Spacer(Modifier.width(12.dp))
-        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(CarroColors.redGradient).pressable(sound = SoundFx.Kind.OPEN) { actions.runCommand(cmd); cmd = "" }.padding(horizontal = 22.dp, vertical = 14.dp)) {
+        Box(Modifier.background(CarroColors.redGradient, RoundedCornerShape(12.dp)).pressable(sound = SoundFx.Kind.OPEN) { actions.runCommand(cmd); cmd = "" }.padding(horizontal = 22.dp, vertical = 14.dp)) {
             Text("Uitvoeren", style = Carro.type.label, color = androidx.compose.ui.graphics.Color.White)
         }
     }
@@ -447,7 +446,7 @@ private fun ColumnScope.Security(isDefaultPin: Boolean, actions: DevActions) {
     Spacer(Modifier.height(16.dp))
     if (isDefaultPin) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0x33F7B731)).padding(20.dp),
+            Modifier.fillMaxWidth().background(Color(0x33F7B731), RoundedCornerShape(20.dp)).padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Warning, null, tint = CarroColors.Warning)
@@ -466,7 +465,7 @@ private fun ColumnScope.Security(isDefaultPin: Boolean, actions: DevActions) {
 
 @Composable
 private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CarroColors.Surface).padding(vertical = 6.dp), content = content)
+    Column(modifier.fillMaxWidth().background(CarroColors.Surface, RoundedCornerShape(24.dp)).padding(vertical = 6.dp), content = content)
 }
 
 @Composable
@@ -501,8 +500,7 @@ private fun Link(title: String, subtitle: String? = null, onClick: () -> Unit) {
 private fun Pill(text: String, primary: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier
-            .clip(RoundedCornerShape(100.dp))
-            .background(if (primary) CarroColors.redGradient else androidx.compose.ui.graphics.SolidColor(CarroColors.SurfaceHigher))
+            .background(if (primary) CarroColors.redGradient else androidx.compose.ui.graphics.SolidColor(CarroColors.SurfaceHigher), RoundedCornerShape(100.dp))
             .pressable(enabled = enabled, sound = if (primary) SoundFx.Kind.OPEN else SoundFx.Kind.TAP, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
