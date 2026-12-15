@@ -103,6 +103,8 @@ interface SettingsActions {
     fun setLight(on: Boolean) {}
     fun setPerf(id: String) {}
     fun setBtAudioKeepAlive(on: Boolean) {}
+    fun setCarroRingtone(on: Boolean) {}
+    fun setCallSounds(on: Boolean) {}
     fun openDevSettings()
     fun checkUpdate() {}
     fun installUpdate() {}
@@ -174,6 +176,8 @@ fun SettingsScreen(
                         }
                     }
                     ToggleRow("Trillen", "Korte haptische tik (als het scherm dat ondersteunt)", settings.hapticsEnabled) { actions.setHaptics(it) }
+                    ToggleRow("Carro-beltoon", "Eigen beltoon bij inkomende gesprekken; uit zet je vorige beltoon terug", settings.carroRingtone) { actions.setCarroRingtone(it) }
+                    ToggleRow("Belgeluiden", "Zacht geluid bij verbinden en ophangen", settings.callSounds) { actions.setCallSounds(it) }
                 }
                 Section("Weergave") {
                     ToggleRow("Volledig scherm", "Verberg de systeembalken van de headunit", settings.immersive) { actions.setImmersive(it) }

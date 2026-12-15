@@ -75,7 +75,8 @@ fun AppDrawer(
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xF70A0A0A))
+            // Achtergrond volgt het thema: vast zwart gaf in de lichte modus donkere labels op zwart.
+            .background(CarroColors.Black.copy(alpha = 0.97f))
             .padding(horizontal = 36.dp, vertical = 24.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

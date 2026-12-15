@@ -1,6 +1,8 @@
 package nl.carroautomotive.launcher
 
 import android.app.Application
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import nl.carroautomotive.launcher.apps.AppRepository
 import nl.carroautomotive.launcher.carplay.CarPlayRepository
@@ -64,6 +66,28 @@ class CarroApp : Application() {
         // Belscherm-venster weghalen zodra er geen gesprek meer is
         kotlinx.coroutines.MainScope().launch {
             CallManager.calls.collect { calls -> if (calls.isEmpty()) { kotlinx.coroutines.delay(700); if (CallManager.calls.value.isEmpty()) callOverlay.hide() } }
+        }
+
+        // Belgeluiden: 'verbonden' bij opnemen, 'opgehangen' als het gesprek eindigt
+        kotlinx.coroutines.MainScope().launch {
+            var before = emptyMap<Int, nl.carroautomotive.launcher.phone.CallUi.State>()
+            CallManager.calls.collect { calls ->
+                val after = calls.associate { it.id to it.state }
+                when (nl.carroautomotive.launcher.phone.CallTones.next(before, after)) {
+                    nl.carroautomotive.launcher.phone.CallTones.Tone.CONNECTED -> sound.playCall(SoundFx.Kind.CALL_CONNECTED)
+                    nl.carroautomotive.launcher.phone.CallTones.Tone.ENDED -> sound.playCall(SoundFx.Kind.CALL_ENDED)
+                    null -> Unit
+                }
+                before = after
+            }
+        }
+        // Carro-beltoon als systeembeltoon (de Bluetooth-stack speelt die zelf af bij een inkomend gesprek)
+        val ringtone = nl.carroautomotive.launcher.sound.CarroRingtone(this, prefs)
+        kotlinx.coroutines.MainScope().launch {
+            prefs.state.map { it.carroRingtone to it.callSounds }.distinctUntilChanged().collect { (ring, fx) ->
+                sound.callSounds = fx
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ringtone.apply(ring) }
+            }
         }
 
         // Bellen via de Bluetooth-belfunctie (HFP) van de headunit: Carro-belscherm bij elk gesprek
@@ -132,6 +156,14 @@ class CarroApp : Application() {
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
+    /** Jancar/Podofo-unit? Dan neemt Carro het belscherm vanzelf over (zie CallScreenPolicy). */
+    private val jancar: Boolean by lazy {
+        val p = nl.carroautomotive.launcher.phone.CallScreenPolicy.JANCAR_BT_SERVICE
+        nl.carroautomotive.launcher.phone.CallScreenPolicy.isJancar(
+            listOfNotNull(runCatching { packageManager.getPackageInfo(p, 0).packageName }.getOrNull()),
+        )
+    }
+
     /**
      * Carro-belscherm tonen. De fabrieksapp opent kort daarna een eigen 'Call Active'-venster;
      * daarom halen we het Carro-scherm een paar keer opnieuw naar voren (alleen zolang er een gesprek is).
@@ -140,7 +172,7 @@ class CarroApp : Application() {
         // Geen Telecom (bijv. Jancar/vendor-firmware): de fabrieks-belbalk (TYPE_SYSTEM_ERROR) ligt
         // hoe dan ook bovenop en handelt het gesprek af. Carro's overlay forceren geeft alleen CPU-last
         // en crashes, dus die tonen we dan niet.
-        if (!CallManager.telecomBound && !prefs.state.value.podofoMode) return
+        if (!nl.carroautomotive.launcher.phone.CallScreenPolicy.show(CallManager.telecomBound, prefs.state.value.podofoMode, jancar)) return
         // Carro is de echte belafhandelaar → belscherm als venster boven alles.
         if (callOverlay.allowed()) {
             main.postDelayed({ if (CallManager.calls.value.isNotEmpty() && !callOverlay.showing) callOverlay.show() }, 0)

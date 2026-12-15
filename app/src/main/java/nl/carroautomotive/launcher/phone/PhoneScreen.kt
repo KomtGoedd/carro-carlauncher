@@ -1,5 +1,8 @@
 package nl.carroautomotive.launcher.phone
 
+import nl.carroautomotive.launcher.ui.components.ambientFloat
+import nl.carroautomotive.launcher.ui.components.tickingClock
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -17,6 +20,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -624,9 +628,9 @@ private fun timeLabel(ms: Long, now: Long): String {
 
 @Composable
 internal fun InCall(call: CallUi, count: Int, audio: AudioUi, actions: PhoneActions, onMinimize: (() -> Unit)? = null) {
-    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(call.state) { while (!still && call.state == CallUi.State.ACTIVE) { now = System.currentTimeMillis(); delay(500) } }
+    val preview = LocalInspectionMode.current
+    // De gespreksduur loopt altijd (in elke prestatiestand); alleen previews tonen een vaste 1:23.
+    val now = tickingClock(call.state == CallUi.State.ACTIVE && !preview, { System.currentTimeMillis() }, key = call.connectedAt)
     var showKeys by remember { mutableStateOf(false) }
 
     Box(
@@ -637,15 +641,15 @@ internal fun InCall(call: CallUi, count: Int, audio: AudioUi, actions: PhoneActi
         // Verkleinen tot een balk bovenin (bijv. om de navigatie te zien tijdens het bellen)
         if (onMinimize != null && call.state != CallUi.State.RINGING) {
             Box(
-                Modifier.align(Alignment.TopStart).padding(24.dp).clip(RoundedCornerShape(100.dp)).background(Color(0x22FFFFFF))
+                Modifier.align(Alignment.TopStart).padding(24.dp).clip(RoundedCornerShape(100.dp)).background(CarroColors.Text.copy(alpha = 0.13f))
                     .pressable(sound = SoundFx.Kind.BACK, onClick = onMinimize).padding(horizontal = 20.dp, vertical = 12.dp),
-            ) { Text("Verkleinen", style = Carro.type.label, color = Color.White) }
+            ) { Text("Verkleinen", style = Carro.type.label, color = CarroColors.Text) }
         }
         Row(Modifier.fillMaxSize().padding(48.dp), verticalAlignment = Alignment.CenterVertically) {
             // ------------- wie
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(contentAlignment = Alignment.Center) {
-                    if (call.state == CallUi.State.RINGING || call.state == CallUi.State.DIALING) PulseRings(still)
+                    if (call.state == CallUi.State.RINGING || call.state == CallUi.State.DIALING) CallHalo(150.dp, incoming = call.state == CallUi.State.RINGING)
                     Avatar(call.name ?: call.title.takeIf { call.name != null }, 150.dp)
                 }
                 Spacer(Modifier.height(28.dp))
@@ -659,7 +663,7 @@ internal fun InCall(call: CallUi, count: Int, audio: AudioUi, actions: PhoneActi
                     CallUi.State.RINGING -> "Inkomend gesprek"
                     CallUi.State.DIALING -> "Bellen…"
                     CallUi.State.HOLDING -> "In de wacht"
-                    CallUi.State.ACTIVE -> CallClock.format(((if (still) call.connectedAt + 83_000 else now) - call.connectedAt).coerceAtLeast(0) / 1000)
+                    CallUi.State.ACTIVE -> CallClock.format(((if (preview) call.connectedAt + 83_000 else now) - call.connectedAt).coerceAtLeast(0) / 1000)
                     CallUi.State.ENDED -> "Beëindigd"
                 }
                 Text(sub, style = Carro.type.title, color = if (call.state == CallUi.State.ACTIVE) CarroColors.Text else CarroColors.RedOnDark)
@@ -678,7 +682,7 @@ internal fun InCall(call: CallUi, count: Int, audio: AudioUi, actions: PhoneActi
                     Row(horizontalArrangement = Arrangement.spacedBy(64.dp), verticalAlignment = Alignment.CenterVertically) {
                         Labeled("Weigeren") { RoundButton(Icons.Rounded.CallEnd, Brush.linearGradient(listOf(CarroColors.RedLight, CarroColors.RedDark)), 110.dp, "Weigeren") { actions.reject(call.id) } }
                         Labeled("Opnemen") {
-                            val pulse = if (still) 1f else rememberInfiniteTransition(label = "ans").animateFloat(1f, 1.07f, infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "s").value
+                            val pulse by ambientFloat(still = 1f, from = 1f, to = 1.07f, infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "ans")
                             Box(Modifier.scale(pulse)) { RoundButton(Icons.Rounded.Call, Brush.linearGradient(listOf(Green, GreenDark)), 110.dp, "Opnemen") { actions.answer(call.id) } }
                         }
                     }
@@ -733,23 +737,45 @@ private fun Labeled(label: String, content: @Composable () -> Unit) {
 private fun Toggle(icon: ImageVector, label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(110.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }) {
         Box(
-            Modifier.size(84.dp).clip(CircleShape).background(if (on) Color.White else Color(0x1AFFFFFF))
+            Modifier.size(84.dp).clip(CircleShape).background(if (on) CarroColors.Text else CarroColors.Text.copy(alpha = 0.1f))
                 .pressable(sound = SoundFx.Kind.TOGGLE, enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, label, tint = if (on) CarroColors.Black else Color.White, modifier = Modifier.size(32.dp)) }
+        ) { Icon(icon, label, tint = if (on) CarroColors.Black else CarroColors.Text, modifier = Modifier.size(32.dp)) }
         Spacer(Modifier.height(10.dp))
         Text(label, style = Carro.type.label, color = CarroColors.TextDim, maxLines = 1)
     }
 }
 
+/**
+ * 'Ademende' ring om de profielfoto bij een inkomend of uitgaand gesprek: hij beweegt naar de foto
+ * toe en weer weg, met een zachte gloed. Alles in de tekenstap (geen recompositie per frame), en
+ * alleen zolang er overgaan/bellen is, dus licht genoeg voor de zwakke GPU's van headunits.
+ */
 @Composable
-private fun PulseRings(still: Boolean) {
-    val t = if (still) 0.45f else rememberInfiniteTransition(label = "rings").animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "r").value
-    listOf(0f, 0.5f).forEach { off ->
-        val p = (t + off) % 1f
-        Box(
-            Modifier.size(150.dp).graphicsLayer { scaleX = 1f + p * 0.7f; scaleY = 1f + p * 0.7f; alpha = (1f - p) * 0.5f }
-                .clip(CircleShape).border(2.dp, CarroColors.Red, CircleShape),
+private fun CallHalo(avatar: androidx.compose.ui.unit.Dp, incoming: Boolean) {
+    val preview = LocalInspectionMode.current
+    val p: androidx.compose.runtime.State<Float> = if (preview) {
+        remember { androidx.compose.runtime.mutableFloatStateOf(0.35f) }
+    } else {
+        androidx.compose.animation.core.rememberInfiniteTransition(label = "halo").animateFloat(
+            0f, 1f, infiniteRepeatable(tween(if (incoming) 900 else 1300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "halo",
         )
     }
+    val accent = CarroColors.Red
+    Box(
+        Modifier.size(avatar).drawBehind {
+            val t = p.value
+            val base = size.minDimension / 2
+            val r = base + androidx.compose.ui.util.lerp(6.dp.toPx(), 30.dp.toPx(), t)
+            val glow = r + 20.dp.toPx()
+            // Gloed vanaf de rand van de foto (het midden zit er toch onder), sterker als de ring dichtbij is
+            val c = accent.copy(alpha = 0.12f + 0.30f * (1 - t))
+            drawCircle(Brush.radialGradient(0f to c, base / glow to c, 1f to Color.Transparent, center = center, radius = glow), glow)
+            drawCircle(accent.copy(alpha = 0.14f), base + 36.dp.toPx(), style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            drawCircle(
+                accent.copy(alpha = 0.95f - 0.55f * t), r,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(androidx.compose.ui.util.lerp(5.dp.toPx(), 2.dp.toPx(), t)),
+            )
+        },
+    )
 }

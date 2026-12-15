@@ -152,6 +152,17 @@ class ScreenshotTest {
         AppDrawer(apps.sortedBy { it.label }, {}, {}, {})
     }
 
+    /** Lichte modus: labels onder de iconen moeten donker op een lichte achtergrond staan. */
+    @Test fun appDrawer_light() {
+        nl.carroautomotive.launcher.ui.theme.UiPrefs.light = true
+        try {
+            shot {
+                HomeScreen(state(), HomeActions.None)
+                AppDrawer(apps.sortedBy { it.label }, {}, {}, {})
+            }
+        } finally { nl.carroautomotive.launcher.ui.theme.UiPrefs.light = false }
+    }
+
     private val sys = SystemState(
         isDefaultHome = true, root = true,
         oldLaunchers = listOf("Launcher3", "CarLauncher"), keptLaunchers = listOf("CarLauncher"),

@@ -126,8 +126,7 @@ class CallOverlay(private val context: Context, private val sound: SoundFx) {
 
     @Composable
     private fun Pill(call: CallUi) {
-        var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(call.state) { while (call.state == CallUi.State.ACTIVE) { now = System.currentTimeMillis(); delay(500) } }
+        val now = nl.carroautomotive.launcher.ui.components.tickingClock(call.state == CallUi.State.ACTIVE, { System.currentTimeMillis() }, key = call.connectedAt)
         Row(
             Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.Surface)
                 .pressable(sound = SoundFx.Kind.OPEN) { minimize(false) }.padding(start = 22.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),

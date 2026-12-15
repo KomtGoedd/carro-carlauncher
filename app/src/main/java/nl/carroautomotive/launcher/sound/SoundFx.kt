@@ -11,7 +11,7 @@ import nl.carroautomotive.launcher.R
  */
 class SoundFx(context: Context) {
 
-    enum class Kind { TAP, OPEN, BACK, TOGGLE }
+    enum class Kind { TAP, OPEN, BACK, TOGGLE, CALL_CONNECTED, CALL_ENDED }
 
     private val pool = SoundPool.Builder()
         .setMaxStreams(4)
@@ -30,6 +30,8 @@ class SoundFx(context: Context) {
         Kind.OPEN to pool.load(context, R.raw.fx_open, 1),
         Kind.BACK to pool.load(context, R.raw.fx_back, 1),
         Kind.TOGGLE to pool.load(context, R.raw.fx_toggle, 1),
+        Kind.CALL_CONNECTED to pool.load(context, R.raw.fx_call_connect, 1),
+        Kind.CALL_ENDED to pool.load(context, R.raw.fx_call_end, 1),
     )
 
     @Volatile var enabled: Boolean = true
@@ -41,5 +43,14 @@ class SoundFx(context: Context) {
         // kwadratisch: de regelaar voelt dan gelijkmatig aan (het oor hoort logaritmisch)
         val v = (volume * volume).coerceIn(0f, 1f)
         pool.play(id, v, v, 1, 0, 1f)
+    }
+
+    @Volatile var callSounds: Boolean = true
+
+    /** Belgeluid ('verbonden'/'opgehangen'): los van de tikgeluiden, altijd goed hoorbaar. */
+    fun playCall(kind: Kind) {
+        if (!callSounds) return
+        val id = ids[kind] ?: return
+        pool.play(id, 0.9f, 0.9f, 2, 0, 1f)
     }
 }

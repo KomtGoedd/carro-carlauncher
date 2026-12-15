@@ -27,6 +27,10 @@ data class LauncherSettings(
     val hiddenApps: Set<String> = emptySet(),
     /** Volledig Carro-belscherm op vendor-firmware zonder Telecom (Jancar/Podofo). */
     val podofoMode: Boolean = false,
+    /** Carro-beltoon als systeembeltoon (Jancar/Podofo speelt die zelf af bij een inkomend gesprek). */
+    val carroRingtone: Boolean = true,
+    /** Belgeluiden: 'verbonden' en 'opgehangen'. */
+    val callSounds: Boolean = true,
     val roleApps: Map<DefaultApps.Role, String> = emptyMap(),
     val dock: List<String?> = List(Prefs.DOCK_SIZE) { null },
     val disabledLaunchers: List<String> = emptyList(),
@@ -73,6 +77,8 @@ class Prefs(private val sp: SharedPreferences) {
         perf = sp.getString(K_PERF, null),
         hiddenApps = sp.getStringSet(K_HIDDEN, emptySet())?.toSet() ?: emptySet(),
         podofoMode = sp.getBoolean(K_PODOFO, false),
+        carroRingtone = sp.getBoolean(K_RINGTONE, true),
+        callSounds = sp.getBoolean(K_CALL_SOUNDS, true),
         roleApps = DefaultApps.Role.entries.mapNotNull { r -> sp.getString(roleKey(r), null)?.takeIf { it.isNotEmpty() }?.let { r to it } }.toMap(),
         dock = List(DOCK_SIZE) { i -> sp.getString("dock_$i", null)?.takeIf { it.isNotEmpty() } },
         disabledLaunchers = sp.getString(K_DISABLED, "").orEmpty().split(',').filter { it.isNotBlank() },
@@ -94,6 +100,13 @@ class Prefs(private val sp: SharedPreferences) {
     fun setLight(v: Boolean) = write { it.putBoolean(K_LIGHT, v) }
     fun setPerf(id: String) = write { it.putString(K_PERF, id) }
     fun setPodofoMode(v: Boolean) = write { it.putBoolean(K_PODOFO, v) }
+    fun setCarroRingtone(v: Boolean) = write { it.putBoolean(K_RINGTONE, v) }
+    fun setCallSounds(v: Boolean) = write { it.putBoolean(K_CALL_SOUNDS, v) }
+
+    /** De beltoon van vóór Carro, om terug te kunnen zetten (geen deel van de UI-snapshot). */
+    var savedRingtone: String?
+        get() = sp.getString(K_SAVED_RINGTONE, null)
+        set(v) { sp.edit().putString(K_SAVED_RINGTONE, v).apply() }
     fun setAppHidden(pkg: String, hidden: Boolean) = write {
         val cur = state.value.hiddenApps.toMutableSet()
         if (hidden) cur.add(pkg) else cur.remove(pkg)
@@ -141,6 +154,9 @@ class Prefs(private val sp: SharedPreferences) {
         private const val K_PERF = "ui_perf"
         private const val K_HIDDEN = "hidden_apps"
         private const val K_PODOFO = "podofo_mode"
+        private const val K_RINGTONE = "carro_ringtone"
+        private const val K_CALL_SOUNDS = "call_sounds"
+        private const val K_SAVED_RINGTONE = "saved_ringtone"
         private const val K_DISABLED = "disabled_launchers"
         private const val K_BOOT_TARGET = "boot_target"
         private const val K_BOOT_METHOD = "boot_method"

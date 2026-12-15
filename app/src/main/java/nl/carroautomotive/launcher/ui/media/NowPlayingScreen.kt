@@ -65,7 +65,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import nl.carroautomotive.launcher.media.NowPlaying
 import nl.carroautomotive.launcher.sound.SoundFx
+import androidx.compose.animation.core.snap
+import nl.carroautomotive.launcher.ui.components.ambientMotion
 import nl.carroautomotive.launcher.ui.components.pressable
+import nl.carroautomotive.launcher.ui.components.tickingClock
 import nl.carroautomotive.launcher.ui.theme.Carro
 import nl.carroautomotive.launcher.ui.theme.CarroColors
 
@@ -84,7 +87,7 @@ fun NowPlayingScreen(np: NowPlaying?, sourceLabel: String, actions: NowPlayingAc
     Box(Modifier.fillMaxSize().background(CarroColors.Black)) {
         if (np?.art != null) {
             Image(np.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) Modifier.blur(60.dp) else Modifier).alpha(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) 0.55f else 0.25f))
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0x990A0A0A), Color(0xE60A0A0A)))))
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(CarroColors.Black.copy(alpha = 0.6f), CarroColors.Black.copy(alpha = 0.9f)))))
         } else {
             Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(CarroColors.accent(0.27f), Color.Transparent), center = Offset(300f, 200f), radius = 1100f)))
         }
@@ -92,20 +95,20 @@ fun NowPlayingScreen(np: NowPlaying?, sourceLabel: String, actions: NowPlayingAc
             // ---------------- kop
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(56.dp).clip(CircleShape).background(Color(0x22FFFFFF)).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
+                    Modifier.size(56.dp).clip(CircleShape).background(CarroColors.Text.copy(alpha = 0.13f)).pressable(sound = SoundFx.Kind.BACK) { actions.close() },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Terug", tint = Color.White) }
+                ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Terug", tint = CarroColors.Text) }
                 Spacer(Modifier.width(18.dp))
                 Text("NU SPEELT", style = Carro.type.caption, color = CarroColors.RedOnDark)
                 Spacer(Modifier.weight(1f))
                 Row(
-                    Modifier.clip(RoundedCornerShape(100.dp)).background(Color(0x22FFFFFF)).pressable(sound = SoundFx.Kind.OPEN) { actions.openSource() }
+                    Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.Text.copy(alpha = 0.13f)).pressable(sound = SoundFx.Kind.OPEN) { actions.openSource() }
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(when { np?.isProjection == true -> Icons.Rounded.PhoneIphone; np?.isBluetooth == true -> Icons.Rounded.Bluetooth; else -> Icons.AutoMirrored.Rounded.OpenInNew }, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(when { np?.isProjection == true -> Icons.Rounded.PhoneIphone; np?.isBluetooth == true -> Icons.Rounded.Bluetooth; else -> Icons.AutoMirrored.Rounded.OpenInNew }, null, tint = CarroColors.Text, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(sourceLabel, style = Carro.type.label, color = Color.White, maxLines = 1)
+                    Text(sourceLabel, style = Carro.type.label, color = CarroColors.Text, maxLines = 1)
                 }
             }
             // ---------------- hoes + info
@@ -128,7 +131,7 @@ fun NowPlayingScreen(np: NowPlaying?, sourceLabel: String, actions: NowPlayingAc
                         Column {
                             Text(
                                 t?.ifBlank { null } ?: "Niets aan het spelen",
-                                style = Carro.type.headline.copy(fontSize = 46.sp, lineHeight = 52.sp), color = Color.White,
+                                style = Carro.type.headline.copy(fontSize = 46.sp, lineHeight = 52.sp), color = CarroColors.Text,
                                 maxLines = 2, overflow = TextOverflow.Ellipsis,
                             )
                             Spacer(Modifier.height(10.dp))
@@ -157,21 +160,21 @@ fun NowPlayingScreen(np: NowPlaying?, sourceLabel: String, actions: NowPlayingAc
 
 @Composable
 private fun Progress(np: NowPlaying?, actions: NowPlayingActions) {
-    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
-    var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
-    LaunchedEffect(np?.isPlaying, np?.positionMs) {
-        while (!still && np?.isPlaying == true) { now = android.os.SystemClock.elapsedRealtime(); delay(500) }
-    }
+    // De tijd loopt altijd door; alleen in de zuinige standen één tik per seconde en zonder glij-animatie.
+    val now = tickingClock(np?.isPlaying == true, { android.os.SystemClock.elapsedRealtime() }, key = np?.positionMs)
     val dur = np?.durationMs ?: 0L
     val pos = np?.livePosition(now) ?: 0L
-    val f by animateFloatAsState(if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f, tween(500, easing = LinearEasing), label = "p")
+    val f by animateFloatAsState(
+        if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f,
+        if (ambientMotion) tween(500, easing = LinearEasing) else snap(), label = "p",
+    )
     BoxWithConstraints(
         Modifier.fillMaxWidth().height(28.dp).pointerInput(dur) {
             detectTapGestures { o -> if (dur > 0) actions.seekTo((o.x / size.width * dur).toLong()) }
         },
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x26FFFFFF))) {
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(CarroColors.Text.copy(alpha = 0.15f))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(RoundedCornerShape(3.dp)).background(CarroColors.redGradient))
         }
     }
@@ -190,8 +193,8 @@ private fun time(ms: Long): String { val s = ms / 1000; return "%d:%02d".format(
 private fun Round(icon: ImageVector, label: String, size: Dp, primary: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.size(size).clip(CircleShape)
-            .background(if (primary) CarroColors.redGradient else Brush.linearGradient(listOf(Color(0x26FFFFFF), Color(0x14FFFFFF))))
+            .background(if (primary) CarroColors.redGradient else Brush.linearGradient(listOf(CarroColors.Text.copy(alpha = 0.15f), CarroColors.Text.copy(alpha = 0.08f))))
             .pressable(sound = SoundFx.Kind.TAP, pressedScale = 0.9f, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, label, tint = Color.White, modifier = Modifier.size(size * 0.46f)) }
+    ) { Icon(icon, label, tint = if (primary) Color.White else CarroColors.Text, modifier = Modifier.size(size * 0.46f)) }
 }

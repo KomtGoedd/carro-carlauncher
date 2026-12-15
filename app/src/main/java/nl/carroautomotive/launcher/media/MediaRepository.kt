@@ -125,6 +125,7 @@ class MediaRepository(private val context: Context) {
     private val fetching = HashSet<String>()
     @Volatile private var currentKey: String? = null
     private var lastResumeAttempt = 0L
+    private var lastKick = 0L
 
     private val msm = context.getSystemService(MediaSessionManager::class.java)
     private val listenerComponent = ComponentName(context, CarroMediaListener::class.java)
@@ -171,6 +172,7 @@ class MediaRepository(private val context: Context) {
 
     /** Opnieuw aanroepen na terugkeer uit de instellingen (onResume). */
     fun start() {
+        if (!hasAccess()) grantSelf()
         _hasAccess.value = hasAccess()
         if (!_hasAccess.value || msm == null) return
         try {
@@ -182,6 +184,19 @@ class MediaRepository(private val context: Context) {
         } catch (_: SecurityException) {
             _hasAccess.value = false
         }
+    }
+
+    /**
+     * Carro heeft op de meeste units WRITE_SECURE_SETTINGS (via adb of root gegeven): dan zetten we de
+     * meldingstoegang zelf aan, zodat de muziekkaart meteen werkt zonder door de instellingen te hoeven.
+     */
+    private fun grantSelf() {
+        if (context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        runCatching {
+            val cr = context.contentResolver
+            val cur = android.provider.Settings.Secure.getString(cr, ListenerSetting.KEY)
+            android.provider.Settings.Secure.putString(cr, ListenerSetting.KEY, ListenerSetting.withComponent(cur, listenerComponent.flattenToString()))
+        }.onFailure { android.util.Log.w("CarroMedia", "meldingstoegang zelf geven mislukt", it) }
     }
 
     private fun refreshSessions() {
@@ -212,7 +227,16 @@ class MediaRepository(private val context: Context) {
     private fun publish() {
         val c = controller
         val md = c?.metadata
-        _btSessionPlaying.value = c != null && MediaSource.isBluetooth(c.packageName) && c.playbackState?.state == PlaybackState.STATE_PLAYING
+        val btPlaying = c != null && MediaSource.isBluetooth(c.packageName) && c.playbackState?.state == PlaybackState.STATE_PLAYING
+        val now = SystemClock.elapsedRealtime()
+        if (c != null && BtFocusKick.shouldKick(_btSessionPlaying.value, btPlaying, lastKick, now)) {
+            // Telefoon begon zelf te spelen: zonder 'play' vanaf de unit krijgt de A2DP-sink geen
+            // audiofocus en hoor je niets. Eén 'play' is onschuldig (hij speelt al) en zet het geluid aan.
+            lastKick = now
+            val t = c.transportControls
+            main.postDelayed({ runCatching { t.play() } }, 400)
+        }
+        _btSessionPlaying.value = btPlaying
         if (c == null || md == null || (md.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank() && ProjectionMeta.current != null)) {
             // Geen bruikbare sessie: dan eventueel wat er via CarPlay/Android Auto speelt (uit de mediamelding)
             _nowPlaying.value = ProjectionMeta.current?.let { m ->

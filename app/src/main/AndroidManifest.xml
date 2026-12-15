@@ -187,6 +187,13 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Carro-beltoon: leesbaar voor de Bluetooth-stack, die de systeembeltoon afspeelt -->
+        <provider
+            android:name=".sound.RingtoneProvider"
+            android:authorities="${applicationId}.ringtone"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
     </application>
 
     <queries>

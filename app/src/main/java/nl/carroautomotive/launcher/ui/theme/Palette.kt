@@ -45,10 +45,21 @@ enum class Zoom(val label: String, val factor: Float) {
 
 /** Weergave-instellingen die direct in de hele app doorwerken (alle schermen lezen deze state). */
 /** Prestatiemodus: op zwakke units (Podofo e.d.) minder zware effecten voor een vloeiend beeld. */
-enum class Perf(val label: String, val motion: Float, val blur: Boolean, val decorative: Boolean) {
-    FULL("Vol", 1f, true, true),       // alles aan
-    SMOOTH("Soepel", 0.6f, false, true), // snellere animaties, geen blur
-    FAST("Snelst", 0f, false, false);    // geen sierlijke animaties, geen blur
+enum class Perf(
+    val label: String,
+    val motion: Float,
+    val blur: Boolean,
+    val decorative: Boolean,
+    /**
+     * Doorlopende sier-animaties (lopende route, pulserende stippen, equalizer). Zo'n lus vraagt
+     * élk frame een nieuwe tekening aan; op een zwakke GPU (PowerVR GE8300 op Podofo) kost één
+     * frame 150 ms+, dus de launcher wordt dan in zijn geheel traag. Alleen in 'Vol'.
+     */
+    val ambient: Boolean,
+) {
+    FULL("Vol", 1f, true, true, true),        // alles aan
+    SMOOTH("Soepel", 0.6f, false, true, false), // snellere animaties, geen blur, geen doorlopende lussen
+    FAST("Snelst", 0f, false, false, false);    // geen sierlijke animaties, geen blur
 
     companion object {
         fun byId(id: String?) = entries.firstOrNull { it.name == id } ?: FULL

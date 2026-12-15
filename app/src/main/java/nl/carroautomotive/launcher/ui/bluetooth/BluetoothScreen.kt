@@ -244,8 +244,7 @@ private fun Pill(label: String, primary: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun ScanButton(scanning: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
-    val angle = if (scanning && !still) rememberInfiniteTransition(label = "scan").animateFloat(0f, 360f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "a").value else 0f
+    val angle = if (scanning) nl.carroautomotive.launcher.ui.components.ambientFloat(still = 0f, from = 0f, to = 360f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "scan").value else 0f
     Row(
         Modifier.clip(RoundedCornerShape(100.dp)).background(CarroColors.redGradient)
             .pressable(sound = SoundFx.Kind.OPEN, enabled = enabled, onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),

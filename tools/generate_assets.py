@@ -5,6 +5,7 @@ Uitvoer (idempotent, overschrijft bestaande bestanden):
   app/src/main/res/drawable-nodpi/carro_logo.png      transparant logo voor in de UI
   app/src/main/res/mipmap-*/ic_launcher*.png          app-icoon
   app/src/main/res/raw/fx_*.wav                       touch-geluiden (gesynthetiseerd)
+  app/src/main/res/raw/carro_ring.wav                 Carro-beltoon (+ fx_call_connect/end)
   app/src/main/assets/bootanimation.zip               Android-bootanimatie (1280x720)
   bootlogo/ (+ app/src/main/assets/bootlogo/)          statisch opstartlogo voor het fabrieksmenu
 
@@ -157,6 +158,72 @@ def write_sounds() -> None:
     _write_wav(RES / "raw" / "fx_toggle.wav", (a * 0.28 + b * 0.24) * 0.6)
 
 
+def _bell(f: float, dur: float, amp: float = 1.0) -> np.ndarray:
+    """Warme bel/marimba-toon: een paar boventonen die elk in hun eigen tempo uitsterven."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for mult, a, decay in ((1.0, 1.0, 900), (2.0, 0.32, 420), (3.0, 0.12, 240), (4.16, 0.05, 140), (0.5, 0.14, 650)):
+        out += np.sin(2 * math.pi * f * mult * t) * _env(n, 4, decay) * a
+    return out * amp
+
+
+def _place(buf: np.ndarray, clip: np.ndarray, at_s: float) -> None:
+    i = int(at_s * SR)
+    end = min(len(buf), i + len(clip))
+    buf[i:end] += clip[: end - i]
+
+
+def _room(dry: np.ndarray, length_s: float = 0.45, mix: float = 0.18, seed: int = 3) -> np.ndarray:
+    """Kleine 'ruimte' (galm) via FFT-convolutie met een uitstervende ruisstaart."""
+    rng = np.random.default_rng(seed)
+    n = int(SR * length_s)
+    ir = rng.standard_normal(n) * np.exp(-np.arange(n) / (SR * length_s / 5))
+    ir = np.convolve(ir, np.ones(8) / 8, mode="same")  # iets doffer
+    ir /= np.sqrt(np.sum(ir ** 2))
+    size = len(dry) + n
+    wet = np.fft.irfft(np.fft.rfft(dry, size) * np.fft.rfft(ir, size), size)[: len(dry)]
+    return dry + wet * mix
+
+
+def _normalize(x: np.ndarray, peak: float) -> np.ndarray:
+    return x / max(np.max(np.abs(x)), 1e-9) * peak
+
+
+def write_call_sounds() -> None:
+    """Eigen Carro-beltoon plus verbind- en ophanggeluid (origineel, niet nagemaakt)."""
+    # carro_ring: opwaartse vraag (E5 A5 C#6 E6) en een kort antwoord (D6 C#6 A5), twee keer,
+    # met stilte aan het eind zodat hij mooi herhaalt als de Bluetooth-stack hem in een lus speelt.
+    E5, A5, B5, Cs6, D6, E6 = 659.26, 880.0, 987.77, 1108.73, 1174.66, 1318.51
+    cycle = 3.0
+    ring = np.zeros(int(SR * cycle * 2))
+    for c in range(2):
+        base = c * cycle
+        for k, f in enumerate((E5, A5, Cs6, E6)):
+            _place(ring, _bell(f, 1.4, 0.9 if k < 3 else 1.0), base + k * 0.13)
+        for k, f in enumerate((D6, Cs6, A5)):
+            _place(ring, _bell(f, 1.2, 0.75), base + 0.95 + k * 0.17)
+        _place(ring, _bell(B5 / 2, 1.6, 0.35), base + 0.95)  # zachte grondtoon onder het antwoord
+    _write_wav(RES / "raw" / "carro_ring.wav", _normalize(_room(ring), 0.85))
+
+    # fx_call_connect: twee zachte, oplopende tikjes ('verbonden').
+    n = int(SR * 0.42)
+    con = np.zeros(n)
+    for k, f in enumerate((1318.51, 1760.0)):
+        m = int(SR * 0.22)
+        t = np.arange(m) / SR
+        tone = (np.sin(2 * math.pi * f * t) + 0.18 * np.sin(2 * math.pi * f * 2 * t)) * _env(m, 6, 70)
+        _place(con, tone, k * 0.11)
+    _write_wav(RES / "raw" / "fx_call_connect.wav", _normalize(_room(con, 0.3, 0.12), 0.55))
+
+    # fx_call_end: drie dalende, warme tonen ('opgehangen').
+    n = int(SR * 0.75)
+    end = np.zeros(n)
+    for k, f in enumerate((1108.73, 880.0, 659.26)):
+        _place(end, _bell(f, 0.5, 1.0 - k * 0.12), k * 0.12)
+    _write_wav(RES / "raw" / "fx_call_end.wav", _normalize(_room(end, 0.35, 0.14), 0.55))
+
+
 # --------------------------------------------------------------------------- boot
 
 def _ease_out_cubic(x: float) -> float:
@@ -273,6 +340,7 @@ def main() -> None:
     scaled(logo, 2.0).save(RES / "drawable-nodpi" / "carro_logo.png", optimize=True)
     write_launcher_icons(logo)
     write_sounds()
+    write_call_sounds()
     write_bootlogos(logo)
     p = write_bootanimation(logo)
     print(f"klaar — bootanimation {p.stat().st_size / 1e6:.1f} MB")

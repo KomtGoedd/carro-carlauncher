@@ -101,7 +101,11 @@ import nl.carroautomotive.launcher.carplay.PhoneProjection
 import nl.carroautomotive.launcher.media.NowPlaying
 import nl.carroautomotive.launcher.sound.SoundFx
 import nl.carroautomotive.launcher.status.DeviceStatus
+import androidx.compose.animation.core.snap
 import nl.carroautomotive.launcher.ui.components.AppGlyph
+import nl.carroautomotive.launcher.ui.components.ambientFloat
+import nl.carroautomotive.launcher.ui.components.ambientMotion
+import nl.carroautomotive.launcher.ui.components.tickingClock
 import nl.carroautomotive.launcher.ui.components.CarroCard
 import nl.carroautomotive.launcher.ui.components.EnterBox
 import nl.carroautomotive.launcher.ui.components.pressable
@@ -501,10 +505,8 @@ private fun maneuverIcon(m: nl.carroautomotive.launcher.nav.Maneuver) = when (m)
 /** Rijdende nachtkaart: straten schuiven onder je door, de route buigt af zoals de volgende afslag. */
 @Composable
 private fun DriveMap(maneuver: nl.carroautomotive.launcher.nav.Maneuver, modifier: Modifier) {
-    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
-    val t = rememberInfiniteTransition(label = "drive")
-    val scroll by t.animateFloat(0f, if (still) 0.35f else 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "scroll")
-    val dash by t.animateFloat(0f, if (still) 0f else -60f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "dash")
+    val scroll by ambientFloat(still = 0.35f, from = 0f, to = 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "scroll")
+    val dash by ambientFloat(still = 0f, from = 0f, to = -60f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "dash")
     Canvas(modifier) {
         val w = size.width; val h = size.height
         drawRect(Brush.radialGradient(listOf(Color(0xFF1C1C1C), Color(0xFF0D0D0D)), center = Offset(w * 0.5f, h * 0.75f), radius = h))
@@ -551,10 +553,8 @@ private fun DriveMap(maneuver: nl.carroautomotive.launcher.nav.Maneuver, modifie
 /** Gestileerde nachtkaart: wegen, een rode route met lopende streep en een pulserende positie. */
 @Composable
 private fun MapArt(modifier: Modifier) {
-    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
-    val t = rememberInfiniteTransition(label = "map")
-    val dash by t.animateFloat(0f, if (still) 0f else -60f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "dash")
-    val pulse by t.animateFloat(0f, if (still) 0.4f else 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "pulse")
+    val dash by ambientFloat(still = 0f, from = 0f, to = -60f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "dash")
+    val pulse by ambientFloat(still = 0.4f, from = 0f, to = 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "pulse")
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -611,7 +611,8 @@ private fun MediaCard(state: HomeUiState, actions: HomeActions, onEdit: () -> Un
                 np.art, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().then(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) Modifier.blur(40.dp) else Modifier).alpha(if (nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.blur) 0.45f else 0.22f),
             )
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x660A0A0A), Color(0xEE0A0A0A)))))
+            // sluier in de themakleur, zodat de (thema-)tekst erop leesbaar blijft in licht én donker
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(CarroColors.Black.copy(alpha = 0.4f), CarroColors.Black.copy(alpha = 0.93f)))))
         } else {
             Box(
                 Modifier.fillMaxSize().background(
@@ -704,15 +705,10 @@ private fun MediaCard(state: HomeUiState, actions: HomeActions, onEdit: () -> Un
 
 @Composable
 private fun ProgressLine(np: NowPlaying?) {
-    var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
-    LaunchedEffect(np?.isPlaying, np?.positionMs) {
-        while (np?.isPlaying == true) {
-            now = android.os.SystemClock.elapsedRealtime()
-            delay(500)
-        }
-    }
+    val now = tickingClock(np?.isPlaying == true, { android.os.SystemClock.elapsedRealtime() }, key = np?.positionMs)
     val fraction = if (np != null && np.durationMs > 0) np.livePosition(now).toFloat() / np.durationMs else 0f
-    val animated by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(500, easing = LinearEasing), label = "progress")
+    // Vloeiend glijden alleen waar doorlopende animaties mogen; anders per tik verspringen (geen frame-lus).
+    val animated by animateFloatAsState(fraction.coerceIn(0f, 1f), if (ambientMotion) tween(500, easing = LinearEasing) else snap(), label = "progress")
     Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x22FFFFFF))) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(animated).clip(RoundedCornerShape(2.dp)).background(CarroColors.redGradient))
     }
@@ -720,10 +716,9 @@ private fun ProgressLine(np: NowPlaying?) {
 
 @Composable
 private fun Equalizer() {
-    val t = rememberInfiniteTransition(label = "eq")
     Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom, modifier = Modifier.height(16.dp)) {
         listOf(520, 380, 640, 450).forEachIndexed { i, d ->
-            val h by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(d, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "eq$i")
+            val h by ambientFloat(still = listOf(0.55f, 0.9f, 0.4f, 0.75f)[i], from = 0.25f, to = 1f, infiniteRepeatable(tween(d, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "eq$i")
             Box(Modifier.width(3.dp).fillMaxHeight(h).clip(RoundedCornerShape(2.dp)).background(CarroColors.Red))
         }
     }
@@ -803,9 +798,7 @@ private fun Dock(state: HomeUiState, actions: HomeActions) {
 @Composable
 private fun CarPlayTile(ui: CarPlayUi, actions: HomeActions, modifier: Modifier) {
     val connected = (ui.phone != null || ui.linked) && !ui.paused
-    val still = LocalInspectionMode.current || !nl.carroautomotive.launcher.ui.theme.UiPrefs.perf.decorative
-    val t = rememberInfiniteTransition(label = "cp")
-    val pulse by t.animateFloat(0f, if (still) 0.35f else 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "cpPulse")
+    val pulse by ambientFloat(still = 0.35f, from = 0f, to = 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "cpPulse")
     val glow by animateFloatAsState(if (connected) 1f else 0f, tween(600), label = "cpGlow")
     val dim by animateFloatAsState(if (ui.paused) 0.55f else 1f, tween(300), label = "cpDim")
     val shape = RoundedCornerShape(CarroShapes.tile)

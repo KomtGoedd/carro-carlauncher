@@ -398,6 +398,8 @@ class MainActivity : ComponentActivity() {
         override fun setLight(on: Boolean) = vm.prefs.setLight(on)
         override fun setPerf(id: String) = vm.prefs.setPerf(id)
         override fun setBtAudioKeepAlive(on: Boolean) = vm.prefs.setBtAudioKeepAlive(on)
+        override fun setCarroRingtone(on: Boolean) = vm.prefs.setCarroRingtone(on)
+        override fun setCallSounds(on: Boolean) = vm.prefs.setCallSounds(on)
         override fun checkUpdate() = updater.check()
         override fun installUpdate() = updater.install()
         override fun openDevSettings() { startSafely(Intent(this@MainActivity, nl.carroautomotive.launcher.dev.DevSettingsActivity::class.java)) }
